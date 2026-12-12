@@ -222,8 +222,8 @@ function OpeningBalanceImportModal({ categories, onClose, onSuccess }) {
             <Upload size={17} /> {loading ? 'Membaca file...' : fileName || 'Pilih file .xlsx atau .csv'}
             <input type="file" accept=".xlsx,.csv" className="hidden" disabled={loading || importing} onChange={(event) => event.target.files?.[0] && parseFile(event.target.files[0])} />
           </label>
-          {error && <p className="rounded-lg bg-red-50 px-3 py-2 text-xs text-red-700">{error}</p>}
-          {success && <p className="rounded-lg bg-emerald-50 px-3 py-2 text-xs text-emerald-700">{success} {closeAfterSuccess && 'Menutup jendela...'}</p>}
+          {error && <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-xs text-red-700">{error}</p>}
+          {success && <p role="status" className="rounded-lg bg-emerald-50 px-3 py-2 text-xs text-emerald-700">{success} {closeAfterSuccess && 'Menutup jendela...'}</p>}
           {rows.length > 0 && <>
             <div className="flex flex-wrap items-center justify-between gap-2 text-xs"><p className="font-semibold text-[#142D50]">Pratinjau {rows.length} baris</p><p className={invalidCount ? 'text-red-600' : 'text-emerald-700'}>{invalidCount ? `${invalidCount} baris bermasalah` : 'Semua baris lolos validasi file'}</p></div>
             {invalidCount > 0 && <p role="alert" className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700">Impor bersifat sekaligus: seluruh file belum dapat disimpan. Perbaiki baris yang ditandai di spreadsheet, lalu unggah ulang.</p>}

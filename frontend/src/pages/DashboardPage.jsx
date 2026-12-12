@@ -599,7 +599,7 @@ function DashboardPage() {
   // ==========================================
 
   const handleViewTransactions = () => {
-    navigate("/transactions");
+    navigate("/transactions", { viewTransition: true });
   };
 
   // ==========================================
@@ -607,7 +607,7 @@ function DashboardPage() {
   // ==========================================
 
   const handleViewLowStock = () => {
-    navigate("/inventory?status=stok_rendah");
+    navigate("/inventory?status=stok_rendah", { viewTransition: true });
   };
 
   // ==========================================
@@ -657,7 +657,7 @@ function DashboardPage() {
 
           {/* ERROR MESSAGE */}
           {error && (
-            <div className="mb-5 flex items-center gap-3 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-600">
+            <div role="alert" className="mb-5 flex items-center gap-3 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-600">
               <AlertTriangle size={18} />
 
               <span>{error}</span>

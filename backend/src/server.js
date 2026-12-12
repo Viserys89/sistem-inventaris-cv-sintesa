@@ -21,12 +21,16 @@ dotenv.config();
 const app = express();
 
 const PORT = process.env.PORT || 5000;
+const allowedOrigins = (process.env.CORS_ORIGINS || 'http://localhost:5173')
+    .split(',')
+    .map((origin) => origin.trim())
+    .filter(Boolean);
 
 // Middleware
 app.use(helmet());
 
 app.use(cors({
-    origin: 'http://localhost:5173',
+    origin: allowedOrigins,
 }));
 
 app.use(express.json({ limit: '5mb' }));

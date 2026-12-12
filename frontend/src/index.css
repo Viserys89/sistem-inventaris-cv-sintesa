@@ -86,6 +86,10 @@ html {
   animation: pageEnter 250ms ease-out;
 }
 
+.login-page-enter {
+  animation: pageEnter 250ms ease-out;
+}
+
 @keyframes pageEnter {
   from {
     opacity: 0;
@@ -367,6 +371,130 @@ html[data-theme="dark"] .recent-transactions-table tbody tr { border-color: rgba
 html[data-theme="dark"] .notification-popover { border-color: rgba(153, 188, 224, 0.2) !important; background-color: #16263b !important; }
 html[data-theme="dark"] .theme-toggle { color: #f7cc69; }
 
+/* Keep the sign-in screen light and readable when the saved app theme is dark. */
+html[data-theme="dark"] .login-page-enter section {
+  border-color: rgba(255, 255, 255, 0.88);
+  background-color: rgba(255, 255, 255, 0.82);
+  color: #142d50;
+}
+html[data-theme="dark"] .login-page-enter h1,
+html[data-theme="dark"] .login-page-enter label,
+html[data-theme="dark"] .login-page-enter .text-\[\#142D50\] {
+  color: #142d50 !important;
+}
+html[data-theme="dark"] .login-page-enter p,
+html[data-theme="dark"] .login-page-enter .text-gray-500,
+html[data-theme="dark"] .login-page-enter .text-gray-600,
+html[data-theme="dark"] .login-page-enter .text-\[\#60758D\] {
+  color: #60758d !important;
+}
+html[data-theme="dark"] .login-page-enter input:not([type="checkbox"]):not([type="radio"]) {
+  border-color: transparent;
+  background-color: transparent !important;
+  color: #142d50 !important;
+}
+html[data-theme="dark"] .login-page-enter form > div > div {
+  border-color: #e4edf6 !important;
+  background-color: #fff !important;
+}
+html[data-theme="dark"] .login-page-enter input::placeholder { color: #9ca3af !important; }
+
+/* A shared motion language for controls and feedback across the application. */
+button:not(:disabled),
+ a[href] {
+  transition-property: color, background-color, border-color, box-shadow, transform, opacity;
+  transition-timing-function: cubic-bezier(0.2, 0.75, 0.25, 1);
+  transition-duration: 180ms;
+}
+
+input,
+select,
+textarea {
+  transition-property: color, background-color, border-color, box-shadow;
+  transition-timing-function: cubic-bezier(0.2, 0.75, 0.25, 1);
+  transition-duration: 180ms;
+}
+
+button:not(:disabled):active { filter: brightness(0.96); }
+
+.page-enter > div > * { animation: surfaceArrive 360ms cubic-bezier(0.2, 0.75, 0.25, 1) both; }
+.page-enter > div > *:nth-child(2) { animation-delay: 35ms; }
+.page-enter > div > *:nth-child(3) { animation-delay: 70ms; }
+.page-enter > div > *:nth-child(4) { animation-delay: 105ms; }
+.page-enter > div > *:nth-child(5) { animation-delay: 140ms; }
+
+@keyframes surfaceArrive {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.notification-popover {
+  transform-origin: top left;
+  animation: popoverArrive 180ms cubic-bezier(0.2, 0.75, 0.25, 1) both;
+}
+
+@keyframes popoverArrive {
+  from { opacity: 0; transform: translateY(-5px) scale(0.985); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+[role="alert"],
+[role="status"] { animation: feedbackArrive 220ms ease-out both; }
+
+@keyframes feedbackArrive {
+  from { opacity: 0; transform: translateY(5px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.sidebar-brand,
+.sidebar-notification,
+.sidebar-user,
+.transaction-action,
+.transaction-summary-card,
+.modal-glass-surface {
+  transition-property: background-color, border-color, box-shadow, transform;
+  transition-duration: 200ms;
+}
+
+@supports (view-transition-name: route-content) {
+  .route-content-enter,
+  .login-page-enter { view-transition-name: route-content; }
+  .app-sidebar { view-transition-name: app-sidebar; }
+  ::view-transition-old(route-content) { animation: routeSnapshotOut 130ms ease-in both; }
+  ::view-transition-new(route-content) { animation: routeSnapshotIn 230ms cubic-bezier(0.2, 0.75, 0.25, 1) both; }
+  ::view-transition-old(app-sidebar),
+  ::view-transition-new(app-sidebar) { animation: none; }
+
+  html.theme-changing::view-transition-old(root),
+  html.theme-changing::view-transition-old(route-content),
+  html.theme-changing::view-transition-old(app-sidebar) {
+    animation: none;
+  }
+
+  html.theme-changing::view-transition-new(root) {
+    z-index: 0;
+    animation: themeWipeRight 560ms cubic-bezier(0.2, 0.75, 0.25, 1) both;
+  }
+
+  html.theme-changing::view-transition-new(route-content),
+  html.theme-changing::view-transition-new(app-sidebar) {
+    z-index: 1;
+    animation: themeWipeRight 560ms cubic-bezier(0.2, 0.75, 0.25, 1) both;
+  }
+}
+
+@keyframes routeSnapshotOut { to { opacity: 0; transform: translateY(-3px); } }
+@keyframes routeSnapshotIn { from { opacity: 0; transform: translateY(7px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes themeWipeRight {
+  from { clip-path: inset(0 100% 0 0); }
+  to { clip-path: inset(0 0 0 0); }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .route-content-enter { animation: none; }
+  .page-enter > div > *,
+  [role="alert"],
+  [role="status"] { animation: none; }
+  ::view-transition-old(route-content),
+  ::view-transition-new(route-content) { animation: none !important; }
 }

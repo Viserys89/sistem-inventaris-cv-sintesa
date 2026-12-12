@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import { NavLink, useNavigate } from "react-router-dom";
 import {
   AlertTriangle,
@@ -42,6 +43,32 @@ function Navbar() {
     document.documentElement.dataset.theme = theme;
     localStorage.setItem("cv-sintesa-theme", theme);
   }, [theme]);
+
+  const toggleTheme = () => {
+    const nextTheme = theme === "dark" ? "light" : "dark";
+    const commitTheme = () => flushSync(() => {
+      document.documentElement.dataset.theme = nextTheme;
+      localStorage.setItem("cv-sintesa-theme", nextTheme);
+      setTheme(nextTheme);
+    });
+
+    if (typeof document.startViewTransition !== "function" || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      commitTheme();
+      return;
+    }
+
+    document.documentElement.classList.add("theme-changing");
+    try {
+      const transition = document.startViewTransition(commitTheme);
+      transition.finished.then(
+        () => document.documentElement.classList.remove("theme-changing"),
+        () => document.documentElement.classList.remove("theme-changing"),
+      );
+    } catch {
+      document.documentElement.classList.remove("theme-changing");
+      commitTheme();
+    }
+  };
 
   const loadNotifications = useCallback(async () => {
     setNotificationLoading(true);
@@ -156,9 +183,9 @@ function Navbar() {
                   : lowStockCount === 0 ? <p className="px-4 py-5 text-center text-[11px] text-emerald-700">Semua stok berada di atas batas minimum.</p>
                     : <>
                       <ul className="max-h-64 divide-y divide-[#EDF2F7] overflow-y-auto">
-                        {lowStockItems.map((item) => <li key={item.id}><button type="button" onClick={() => { setNotificationOpen(false); dismissSidebar(); navigate("/inventory?status=stok_rendah"); }} className="flex w-full items-center justify-between gap-2 px-3 py-3 text-left hover:bg-[#F8FAFC]"><span className="min-w-0"><span className="block truncate text-[11px] font-semibold text-[#142D50]">{item.name}</span><span className="mt-1 block text-[10px] text-[#8290A5]">{item.code} · Min. {formatNumber(item.min_stock)} {item.unit}</span></span><span className="shrink-0 text-[11px] font-bold text-red-600">{formatNumber(item.current_stock)}</span></button></li>)}
+              {lowStockItems.map((item) => <li key={item.id}><button type="button" onClick={() => { setNotificationOpen(false); dismissSidebar(); navigate("/inventory?status=stok_rendah", { viewTransition: true }); }} className="flex w-full items-center justify-between gap-2 px-3 py-3 text-left hover:bg-[#F8FAFC]"><span className="min-w-0"><span className="block truncate text-[11px] font-semibold text-[#142D50]">{item.name}</span><span className="mt-1 block text-[10px] text-[#8290A5]">{item.code} · Min. {formatNumber(item.min_stock)} {item.unit}</span></span><span className="shrink-0 text-[11px] font-bold text-red-600">{formatNumber(item.current_stock)}</span></button></li>)}
                       </ul>
-                      <button type="button" onClick={() => { setNotificationOpen(false); dismissSidebar(); navigate("/inventory?status=stok_rendah"); }} className="flex w-full items-center justify-center gap-1 border-t border-[#EDF2F7] px-3 py-3 text-[11px] font-semibold text-[#2463A6] hover:bg-[#F8FAFC]">Lihat semua barang <ChevronRight size={13} /></button>
+              <button type="button" onClick={() => { setNotificationOpen(false); dismissSidebar(); navigate("/inventory?status=stok_rendah", { viewTransition: true }); }} className="flex w-full items-center justify-center gap-1 border-t border-[#EDF2F7] px-3 py-3 text-[11px] font-semibold text-[#2463A6] hover:bg-[#F8FAFC]">Lihat semua barang <ChevronRight size={13} /></button>
                     </>}
             </section>
           )}
@@ -168,7 +195,7 @@ function Navbar() {
         <nav className="sidebar-navigation">
           {navigation.map((item) => {
             const Icon = item.icon;
-            return <NavLink key={item.path} to={item.path} onClick={dismissSidebar} className={({ isActive }) => `sidebar-link ${isActive ? "sidebar-link-active" : ""}`}>
+            return <NavLink key={item.path} to={item.path} viewTransition onClick={dismissSidebar} className={({ isActive }) => `sidebar-link ${isActive ? "sidebar-link-active" : ""}`}>
               <Icon size={17} strokeWidth={1.8} />
               <span>{item.name}</span>
               {item.path === "/inventory" && lowStockCount > 0 && <span className="ml-auto h-2 w-2 rounded-full bg-amber-500" aria-label="Ada stok menipis" />}
@@ -179,7 +206,7 @@ function Navbar() {
         <div className="sidebar-user">
           <div className="sidebar-user-avatar">{user?.name?.charAt(0)?.toUpperCase() || "U"}</div>
           <div className="min-w-0 flex-1"><p className="truncate text-xs font-bold text-[#142D50]">{user?.name || "Pengguna"}</p><p className="mt-0.5 text-[10px] text-[#718096]">{user?.role === "admin" ? "Admin" : "Pengguna"}</p></div>
-          <button type="button" onClick={() => setTheme((current) => current === "dark" ? "light" : "dark")} title={theme === "dark" ? "Mode terang" : "Mode gelap"} aria-label={theme === "dark" ? "Aktifkan mode terang" : "Aktifkan mode gelap"} className="theme-toggle rounded-lg p-2 text-[#52647D] transition hover:bg-[#F0F6FC]">{theme === "dark" ? <Sun size={16} /> : <Moon size={16} />}</button>
+          <button type="button" onClick={toggleTheme} title={theme === "dark" ? "Mode terang" : "Mode gelap"} aria-label={theme === "dark" ? "Aktifkan mode terang" : "Aktifkan mode gelap"} className="theme-toggle rounded-lg p-2 text-[#52647D] transition hover:bg-[#F0F6FC]">{theme === "dark" ? <Sun size={16} /> : <Moon size={16} />}</button>
           <button type="button" onClick={logout} title="Keluar" aria-label="Keluar" className="rounded-lg p-2 text-[#718096] transition hover:bg-red-50 hover:text-red-600"><LogOut size={16} /></button>
         </div>
       </aside>

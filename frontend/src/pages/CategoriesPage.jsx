@@ -103,12 +103,12 @@ function CategoriesPage() {
               </select>
               <textarea className={`${fieldClass} sm:col-span-2`} name="description" value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} placeholder="Deskripsi (opsional)" rows="2" />
             </div>
-            {error && <p className="mt-3 text-xs text-red-600">{error}</p>}{notice && <p className="mt-3 text-xs text-emerald-700">{notice}</p>}
+            {error && <p role="alert" className="mt-3 text-xs text-red-600">{error}</p>}{notice && <p role="status" className="mt-3 text-xs text-emerald-700">{notice}</p>}
             <button disabled={saving} className="mt-4 flex items-center gap-2 rounded-xl bg-[#142D50] px-4 py-2.5 text-xs font-semibold text-white disabled:opacity-50"><Plus size={14} />{saving ? 'Menyimpan...' : editingId ? 'Simpan Perubahan' : 'Tambah Kategori'}</button>
           </form>
         ) : <p className="mb-4 text-xs text-[#718096]">Kategori dikelola admin.</p>}
 
-        {!isAdmin && error && <p className="mb-4 text-xs text-red-600">{error}</p>}
+        {!isAdmin && error && <p role="alert" className="mb-4 text-xs text-red-600">{error}</p>}
         <section className="overflow-hidden rounded-2xl border border-[#DCEAF5] bg-white shadow-sm">
           <div className="overflow-x-auto"><table className="w-full min-w-[620px] text-left">
             <thead className="border-b border-[#EDF2F7] bg-[#F8FAFC] text-[10px] uppercase tracking-wide text-[#94A0AF]"><tr><th className="px-4 py-3">Nama Kategori</th><th className="px-4 py-3">Induk</th><th className="px-4 py-3">Deskripsi</th>{isAdmin && <th className="px-4 py-3">Aksi</th>}</tr></thead>

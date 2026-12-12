@@ -26,14 +26,14 @@ function LoginPage() {
         const result = await login(username, password, rememberMe);
 
         if (result.success) {
-            navigate('/dashboard');
+            navigate('/dashboard', { viewTransition: true });
         } else {
             setErrorMessage(result.message);
         }
     };
 
     return (
-        <main className="page-enter relative flex min-h-screen items-center justify-center overflow-hidden bg-[radial-gradient(ellipse_at_center,#FFFFFF_0%,#EAF5FC_55%,#DCECF8_100%)] px-5 py-10">
+        <main className="login-page-enter relative flex min-h-screen items-center justify-center overflow-hidden bg-[radial-gradient(ellipse_at_center,#FFFFFF_0%,#EAF5FC_55%,#DCECF8_100%)] px-5 py-10">
 
             {/* Login Card */}
             <section className="w-full max-w-[420px] rounded-[24px] border border-white/80 bg-white/75 px-8 py-10 shadow-[0_12px_45px_rgba(20,45,80,0.07)] backdrop-blur-xl sm:px-10 sm:py-12">

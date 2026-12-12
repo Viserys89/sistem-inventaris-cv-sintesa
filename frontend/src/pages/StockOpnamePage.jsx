@@ -139,7 +139,7 @@ function StockOpnamePage() {
             })}
           </tbody></table></div>
           <div className="mt-4 flex flex-wrap items-end justify-between gap-3"><div className="min-w-[260px] flex-1"><label className="mb-1 block text-xs font-semibold text-[#52647D]">Catatan opname</label><input value={notes} onChange={(event) => setNotes(event.target.value)} className="w-full rounded-xl border border-[#D5E7F7] px-3 py-2.5 text-xs" placeholder="Contoh: Pemeriksaan gudang Desember 2026" /></div><button type="submit" disabled={saving || loading || selectedItems.length === 0} className="flex items-center gap-2 rounded-xl bg-[#142D50] px-4 py-2.5 text-xs font-semibold text-white disabled:opacity-50"><ClipboardCheck size={15} />{saving ? 'Menyimpan...' : `Simpan opname (${selectedItems.length})`}</button></div>
-          {error && <p className="mt-3 text-xs text-red-600">{error}</p>}
+          {error && <p role="alert" className="mt-3 text-xs text-red-600">{error}</p>}
         </form>
       </div>
     </main>
