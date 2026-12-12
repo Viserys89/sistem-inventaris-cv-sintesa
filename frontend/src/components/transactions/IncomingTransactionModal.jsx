@@ -2,9 +2,13 @@ import { useEffect, useState } from "react";
 import { X, Plus, Trash2 } from "lucide-react";
 import itemService from "../../services/itemService";
 import transactionService from "../../services/transactionService";
+import masterDataService from "../../services/masterDataService";
+import { useAuth } from "../../contexts/AuthContext";
 
 function IncomingTransactionModal({ onClose, onSuccess }) {
+  const { user } = useAuth();
   const [items, setItems] = useState([]);
+  const [suppliers, setSuppliers] = useState([]);
   const [loadingItems, setLoadingItems] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
@@ -13,6 +17,7 @@ function IncomingTransactionModal({ onClose, onSuccess }) {
   const [form, setForm] = useState({
     transaction_type: "IN_PURCHASE",
     transaction_date: new Date().toISOString().slice(0, 10),
+    supplier_id: "",
     reference: "",
     notes: "",
   });
@@ -28,6 +33,9 @@ function IncomingTransactionModal({ onClose, onSuccess }) {
   useEffect(() => {
     // eslint-disable-next-line react-hooks/immutability
     fetchItems();
+    masterDataService.getSuppliers()
+      .then((response) => setSuppliers(response.data || []))
+      .catch(() => setSuppliers([]));
   }, []);
 
   const fetchItems = async () => {
@@ -58,11 +66,18 @@ function IncomingTransactionModal({ onClose, onSuccess }) {
   };
 
   const handleDetailChange = (index, field, value) => {
-    setDetails((prev) =>
-      prev.map((detail, i) =>
-        i === index ? { ...detail, [field]: value } : detail,
-      ),
-    );
+    setDetails((prev) => prev.map((detail, i) => {
+      if (i !== index) return detail;
+      if (field === "item_id") {
+        const selectedItem = items.find((item) => String(item.id) === String(value));
+        return {
+          ...detail,
+          item_id: value,
+          unit_price: selectedItem?.purchase_price == null ? "" : String(selectedItem.purchase_price),
+        };
+      }
+      return { ...detail, [field]: value };
+    }));
   };
 
   const addDetail = () => {
@@ -97,18 +112,25 @@ function IncomingTransactionModal({ onClose, onSuccess }) {
       return;
     }
 
+    if (form.transaction_type === "IN_PURCHASE" && !form.supplier_id) {
+      setError("Pilih pemasok untuk transaksi pembelian.");
+      return;
+    }
+
     const invalidDetail = details.some(
       (detail) =>
         !detail.item_id ||
         Number(detail.quantity) <= 0 ||
         detail.quantity === "" ||
-        detail.unit_price === "" ||
-        Number(detail.unit_price) < 0,
+        (form.transaction_type === "IN_PURCHASE" && detail.unit_price === "") ||
+        (detail.unit_price !== "" && Number(detail.unit_price) < 0),
     );
 
     if (invalidDetail) {
       setError(
-        "Pastikan barang, jumlah, dan harga satuan sudah diisi dengan benar.",
+        form.transaction_type === "IN_PURCHASE"
+          ? "Pastikan barang, jumlah, dan harga beli sudah diisi dengan benar."
+          : "Pastikan barang dan jumlah sudah diisi dengan benar.",
       );
       return;
     }
@@ -125,10 +147,13 @@ function IncomingTransactionModal({ onClose, onSuccess }) {
 
       const payload = {
         ...form,
+        supplier_id: form.transaction_type === "IN_PURCHASE"
+          ? Number(form.supplier_id)
+          : null,
         items: details.map((detail) => ({
           item_id: Number(detail.item_id),
           quantity: Number(detail.quantity),
-          unit_price: Number(detail.unit_price),
+          unit_price: detail.unit_price === "" ? null : Number(detail.unit_price),
         })),
       };
 
@@ -147,17 +172,17 @@ function IncomingTransactionModal({ onClose, onSuccess }) {
 
   return (
     <div
-      className={`fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4 ${
+      className={`fixed inset-0 z-50 flex items-end justify-center bg-slate-900/40 p-2 sm:items-center sm:p-4 ${
         isClosing ? "modal-backdrop-exit" : "modal-backdrop-enter"
       }`}
     >
       <div
-        className={`w-full max-w-2xl overflow-hidden rounded-2xl bg-white shadow-xl ${
+        className={`flex max-h-[calc(100dvh-1rem)] w-full max-w-2xl flex-col overflow-hidden rounded-2xl bg-white shadow-xl sm:max-h-[90vh] ${
           isClosing ? "modal-content-exit" : "modal-content-enter"
         }`}
       >
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-slate-100 px-6 py-5">
+        <div className="flex shrink-0 items-center justify-between border-b border-slate-100 px-4 py-4 sm:px-6 sm:py-5">
           <div>
             <h2 className="text-lg font-bold text-slate-800">
               Transaksi Barang Masuk
@@ -176,8 +201,8 @@ function IncomingTransactionModal({ onClose, onSuccess }) {
           </button>
         </div>
 
-        <form onSubmit={handleSubmit}>
-          <div className="max-h-[70vh] space-y-5 overflow-y-auto px-6 py-5">
+        <form onSubmit={handleSubmit} className="flex min-h-0 flex-1 flex-col">
+          <div className="min-h-0 flex-1 space-y-5 overflow-y-auto px-4 py-4 sm:px-6 sm:py-5">
             {/* Jenis dan tanggal */}
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div>
@@ -194,7 +219,9 @@ function IncomingTransactionModal({ onClose, onSuccess }) {
                   <option value="IN_PURCHASE">Pembelian</option>
                   <option value="IN_PRODUCTION">Hasil Produksi</option>
                   <option value="IN_RETURN">Retur Barang</option>
-                  <option value="OPENING_BALANCE">Saldo Awal</option>
+                  {user?.role === "admin" && (
+                    <option value="OPENING_BALANCE">Saldo Awal</option>
+                  )}
                 </select>
               </div>
 
@@ -213,6 +240,23 @@ function IncomingTransactionModal({ onClose, onSuccess }) {
                 />
               </div>
             </div>
+
+            {form.transaction_type === "IN_PURCHASE" && (
+              <div>
+                <label className="mb-2 block text-sm font-medium text-slate-700">Pemasok</label>
+                <select
+                  name="supplier_id"
+                  value={form.supplier_id}
+                  onChange={handleFormChange}
+                  required={form.transaction_type === "IN_PURCHASE"}
+                  className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm outline-none focus:border-blue-500"
+                >
+                  <option value="">Pilih pemasok...</option>
+                  {suppliers.map((supplier) => <option key={supplier.id} value={supplier.id}>{supplier.name}</option>)}
+                </select>
+                {suppliers.length === 0 && <p className="mt-1 text-xs text-slate-400">Belum ada pemasok. Admin dapat menambahkannya di menu Pemasok.</p>}
+              </div>
+            )}
 
             {/* Daftar barang */}
             <div>
@@ -285,7 +329,7 @@ function IncomingTransactionModal({ onClose, onSuccess }) {
 
                             {items.map((item) => (
                               <option key={item.id} value={item.id}>
-                                {item.code} - {item.name}
+                              {item.code} - {item.name}{item.quality ? ` (${item.quality})` : ""}
                               </option>
                             ))}
                           </select>
@@ -317,7 +361,7 @@ function IncomingTransactionModal({ onClose, onSuccess }) {
 
                           <div>
                             <label className="mb-1 block text-sm font-medium text-slate-700">
-                              Harga Satuan (Rp)
+                              Harga beli per unit (Rp)
                             </label>
 
                             <input
@@ -332,7 +376,7 @@ function IncomingTransactionModal({ onClose, onSuccess }) {
                                   e.target.value,
                                 )
                               }
-                              required
+                              required={form.transaction_type === "IN_PURCHASE"}
                               placeholder="0"
                               className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm outline-none focus:border-blue-500"
                             />
@@ -385,12 +429,12 @@ function IncomingTransactionModal({ onClose, onSuccess }) {
           </div>
 
           {/* Footer */}
-          <div className="flex justify-end gap-3 border-t border-slate-100 px-6 py-4">
+          <div className="flex shrink-0 justify-end gap-2 border-t border-slate-100 bg-white px-4 py-3 sm:gap-3 sm:px-6 sm:py-4">
             <button
               type="button"
               onClick={handleClose}
               disabled={submitting}
-              className="rounded-xl border border-slate-200 px-5 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-50"
+              className="rounded-xl border border-slate-200 px-4 py-2.5 text-xs font-medium text-slate-600 hover:bg-slate-50 sm:px-5 sm:text-sm"
             >
               Batal
             </button>
@@ -398,7 +442,7 @@ function IncomingTransactionModal({ onClose, onSuccess }) {
             <button
               type="submit"
               disabled={submitting || loadingItems || items.length === 0}
-              className="rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
+              className="rounded-xl bg-blue-600 px-4 py-2.5 text-xs font-semibold text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50 sm:px-5 sm:text-sm"
             >
               {submitting ? "Menyimpan..." : "Simpan Transaksi"}
             </button>

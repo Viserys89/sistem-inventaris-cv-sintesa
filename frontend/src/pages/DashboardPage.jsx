@@ -305,7 +305,7 @@ function LowStockCard({ items, total, onViewAll }) {
 // QUICK ACTIONS
 // ==========================================
 
-function QuickActions({ onIncoming, onOutgoing, onAddItem }) {
+function QuickActions({ onIncoming, onOutgoing, onAddItem, canManageItems }) {
   const actions = [
     {
       label: "Barang Masuk",
@@ -320,12 +320,12 @@ function QuickActions({ onIncoming, onOutgoing, onAddItem }) {
       style:
         "border border-[#D5E7F7] bg-white text-[#142D50] hover:bg-[#F5F9FD]",
     },
-    {
+    ...(canManageItems ? [{
       label: "Tambah Barang",
       icon: PackagePlus,
       onClick: onAddItem,
       style: "bg-[#EAF5FC] text-[#2463A6] hover:bg-[#DDEFFA]",
-    },
+    }] : []),
   ];
 
   return (
@@ -744,6 +744,7 @@ function DashboardPage() {
                 onIncoming={handleIncoming}
                 onOutgoing={handleOutgoing}
                 onAddItem={handleAddItem}
+                canManageItems={user?.role === "admin"}
               />
             </div>
 

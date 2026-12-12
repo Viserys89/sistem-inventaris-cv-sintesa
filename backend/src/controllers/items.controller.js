@@ -6,11 +6,13 @@ import { z } from "zod";
 // ==========================================
 
 const itemSchema = z.object({
-  code: z.string().trim().min(1, "Kode barang wajib diisi"),
   name: z.string().trim().min(1, "Nama barang wajib diisi"),
   category_id: z.coerce.number().int().positive(),
   unit: z.string().trim().min(1, "Satuan wajib diisi"),
-  min_stock: z.coerce.number().int().min(0),
+  min_stock: z.coerce.number()
+    .min(0)
+    .max(99999999999.999)
+    .refine((value) => Math.abs(value * 1000 - Math.round(value * 1000)) < 1e-7, "Stok minimum maksimal 3 angka desimal"),
   purchase_price: z.preprocess(
     (value) => (value === "" || value == null ? null : Number(value)),
     z.number().min(0).nullable().optional(),
@@ -22,6 +24,13 @@ const itemSchema = z.object({
   ),
   photo: z.string().nullable().optional(),
   description: z.string().nullable().optional(),
+    quality: z.preprocess(
+    (value) =>
+      value == null || String(value).trim() === ""
+        ? null
+        : String(value).trim(),
+    z.string().max(100, "Kualitas maksimal 100 karakter").nullable().optional(),
+  ),
 });
 
 // ==========================================
@@ -45,16 +54,23 @@ function getStockStatus(item) {
 export const getItemSummary = async (req, res) => {
   try {
     const result = await pool.query(`
-            SELECT
-                COUNT(*)::int AS total_items,
-                COALESCE(SUM(current_stock), 0)::numeric
-                    AS total_stock,
-                COUNT(*) FILTER (
-                    WHERE current_stock <= min_stock
-                )::int AS low_stock
-            FROM items
-            WHERE is_active = TRUE
-        `);
+      SELECT
+        COUNT(*) FILTER (
+          WHERE is_active = TRUE
+        )::int AS total_items,
+
+        COALESCE(SUM(current_stock) FILTER (
+          WHERE is_active = TRUE
+        ), 0) AS total_stock,
+
+        COUNT(*) FILTER (
+          WHERE is_active = TRUE
+          AND min_stock > 0
+          AND current_stock <= min_stock
+        )::int AS low_stock
+
+      FROM items
+    `);
 
     res.json({
       success: true,
@@ -70,19 +86,32 @@ export const getItemSummary = async (req, res) => {
   }
 };
 
+
 // ==========================================
 // GET DAFTAR KATEGORI
 // ==========================================
 
+
 export const getItemCategories = async (req, res) => {
   try {
     const result = await pool.query(`
-            SELECT
-                id,
-                category_name
-            FROM categories
-            ORDER BY category_name ASC
-        `);
+      SELECT
+        c.id,
+        c.category_name,
+        c.parent_id,
+        p.category_name AS parent_name,
+        CASE
+          WHEN c.parent_id IS NULL THEN c.category_name
+          ELSE p.category_name || ' › ' || c.category_name
+        END AS full_name
+      FROM categories c
+      LEFT JOIN categories p
+        ON p.id = c.parent_id
+      ORDER BY
+        COALESCE(p.category_name, c.category_name) ASC,
+        (c.parent_id IS NOT NULL) ASC,
+        c.category_name ASC
+    `);
 
     res.json({
       success: true,
@@ -97,6 +126,7 @@ export const getItemCategories = async (req, res) => {
     });
   }
 };
+
 
 // ==========================================
 // GET DAFTAR BARANG
@@ -133,7 +163,12 @@ export const getItems = async (req, res) => {
 
     if (category) {
       values.push(Number(category));
-      conditions.push(`i.category_id = $${values.length}`);
+      conditions.push(`
+        i.category_id IN (
+          SELECT id FROM categories
+          WHERE id = $${values.length} OR parent_id = $${values.length}
+        )
+      `);
     }
 
     if (status === "nonaktif") {
@@ -196,6 +231,9 @@ if (status === "hampir_habis") {
                     i.name,
                     i.category_id,
                     c.category_name,
+                    c.parent_id AS category_parent_id,
+                    p.category_name AS parent_category_name,
+                    i.quality,
                     i.unit,
                     i.current_stock,
                     i.min_stock,
@@ -207,6 +245,8 @@ if (status === "hampir_habis") {
                 FROM items i
                 LEFT JOIN categories c
                     ON c.id = i.category_id
+                LEFT JOIN categories p
+                    ON p.id = c.parent_id
                 ${whereClause}
                 ORDER BY i.name ASC
                 LIMIT $${limitPosition}
@@ -250,27 +290,19 @@ export const createItem = async (req, res) => {
 
     const result = await pool.query(
       `
-                INSERT INTO items (
-                    code,
-                    name,
-                    category_id,
-                    unit,
-                    min_stock,
-                    current_stock,
-                    purchase_price,
-                    selling_price,
-                    photo,
-                    description,
-                    is_active
+                            INSERT INTO items (
+                    code, name, category_id, unit, min_stock,
+                    current_stock, purchase_price, selling_price,
+                    photo, description, quality, is_active
                 )
                 VALUES (
-                    $1, $2, $3, $4, $5,
-                    0, $6, $7, $8, $9, TRUE
+                    'BRG-' || LPAD(nextval('item_code_seq')::text, 6, '0'),
+                    $1, $2, $3, $4,
+                    0, $5, $6, $7, $8, $9, TRUE
                 )
                 RETURNING *
             `,
-      [
-        data.code,
+           [
         data.name,
         data.category_id,
         data.unit,
@@ -279,6 +311,7 @@ export const createItem = async (req, res) => {
         data.selling_price ?? null,
         data.photo ?? null,
         data.description ?? null,
+        data.quality ?? null,
       ],
     );
 
@@ -298,7 +331,7 @@ export const createItem = async (req, res) => {
     if (error.code === "23505") {
       return res.status(409).json({
         success: false,
-        message: "Kode barang sudah digunakan.",
+        message: "Kode barang otomatis sudah digunakan. Coba simpan kembali.",
       });
     }
 
@@ -329,22 +362,21 @@ export const updateItem = async (req, res) => {
 
     const result = await pool.query(
       `
-                UPDATE items
+                                UPDATE items
                 SET
-                    code = $1,
-                    name = $2,
-                    category_id = $3,
-                    unit = $4,
-                    min_stock = $5,
-                    purchase_price = $6,
-                    selling_price = $7,
-                    photo = $8,
-                    description = $9
+                    name = $1,
+                    category_id = $2,
+                    unit = $3,
+                    min_stock = $4,
+                    purchase_price = $5,
+                    selling_price = $6,
+                    photo = $7,
+                    description = $8,
+                    quality = $9
                 WHERE id = $10
                 RETURNING *
             `,
-      [
-        data.code,
+         [
         data.name,
         data.category_id,
         data.unit,
@@ -353,6 +385,7 @@ export const updateItem = async (req, res) => {
         data.selling_price ?? null,
         data.photo ?? null,
         data.description ?? null,
+        data.quality ?? null,
         id,
       ],
     );
@@ -380,7 +413,7 @@ export const updateItem = async (req, res) => {
     if (error.code === "23505") {
       return res.status(409).json({
         success: false,
-        message: "Kode barang sudah digunakan.",
+        message: "Barang dengan kode tersebut sudah tersedia.",
       });
     }
 

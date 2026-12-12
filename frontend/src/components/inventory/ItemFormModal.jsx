@@ -3,7 +3,6 @@ import { X, PackagePlus } from "lucide-react";
 import itemService from "../../services/itemService";
 
 const initialForm = {
-  code: "",
   name: "",
   category_id: "",
   unit: "",
@@ -11,6 +10,7 @@ const initialForm = {
   purchase_price: "",
   selling_price: "",
   description: "",
+  quality: "",
 };
 
 function ItemFormModal({ item, categories, onClose, onSuccess }) {
@@ -25,7 +25,6 @@ function ItemFormModal({ item, categories, onClose, onSuccess }) {
     if (item) {
       // eslint-disable-next-line react-hooks/set-state-in-effect
       setForm({
-        code: item.code ?? "",
         name: item.name ?? "",
         category_id: String(item.category_id ?? ""),
         unit: item.unit ?? "",
@@ -33,6 +32,7 @@ function ItemFormModal({ item, categories, onClose, onSuccess }) {
         purchase_price: item.purchase_price ?? "",
         selling_price: item.selling_price ?? "",
         description: item.description ?? "",
+        quality: item.quality ?? "",
       });
     } else {
       setForm(initialForm);
@@ -97,7 +97,10 @@ function ItemFormModal({ item, categories, onClose, onSuccess }) {
       setLoading(false);
     }
   };
-
+  const parentCategories = categories.filter((c) => !c.parent_id);
+  const getChildCategories = (parentId) =>
+    categories.filter((c) => String(c.parent_id) === String(parentId));
+  
   return (
     <div
       className={`fixed inset-0 z-50 flex items-center justify-center bg-[#142D50]/35 p-4 backdrop-blur-[3px] ${
@@ -150,16 +153,14 @@ function ItemFormModal({ item, categories, onClose, onSuccess }) {
             {/* KODE BARANG */}
             <div>
               <label className="mb-2 block text-[11px] font-semibold text-[#52657E]">
-                Kode Barang *
+                Kode Barang
               </label>
 
               <input
-                name="code"
-                value={form.code}
-                onChange={handleChange}
-                required
-                placeholder="Contoh: PLY-18-STD"
-                className="h-10 w-full rounded-lg border border-[#D5E7F7] px-3 text-xs outline-none transition focus:border-[#75B9E7]"
+                value={item?.code || "Dibuat otomatis setelah disimpan"}
+                readOnly
+                aria-label="Kode barang otomatis"
+                className="h-10 w-full rounded-lg border border-[#D5E7F7] bg-[#F8FAFC] px-3 text-xs text-[#64748B] outline-none"
               />
             </div>
 
@@ -185,7 +186,7 @@ function ItemFormModal({ item, categories, onClose, onSuccess }) {
                 Kategori *
               </label>
 
-              <select
+                           <select
                 name="category_id"
                 value={form.category_id}
                 onChange={handleChange}
@@ -194,14 +195,47 @@ function ItemFormModal({ item, categories, onClose, onSuccess }) {
               >
                 <option value="">Pilih kategori</option>
 
-                {categories.map((category) => (
-                  <option key={category.id} value={category.id}>
-                    {category.category_name}
-                  </option>
-                ))}
+                {parentCategories.map((parent) => {
+                  const children = getChildCategories(parent.id);
+
+                  if (children.length === 0) {
+                    return (
+                      <option key={parent.id} value={parent.id}>
+                        {parent.category_name}
+                      </option>
+                    );
+                  }
+
+                  return (
+                    <optgroup key={parent.id} label={parent.category_name}>
+                      <option value={parent.id}>
+                        {parent.category_name} (umum)
+                      </option>
+                      {children.map((child) => (
+                        <option key={child.id} value={child.id}>
+                          {child.category_name}
+                        </option>
+                      ))}
+                    </optgroup>
+                  );
+                })}
               </select>
             </div>
+            {/* KUALITAS */}
+            <div>
+              <label className="mb-2 block text-[11px] font-semibold text-[#52657E]">
+                Kualitas
+              </label>
 
+              <input
+                name="quality"
+                value={form.quality}
+                onChange={handleChange}
+                maxLength={100}
+                placeholder="Opsional, contoh: Kualitas A"
+                className="h-10 w-full rounded-lg border border-[#D5E7F7] px-3 text-xs outline-none transition focus:border-[#75B9E7]"
+              />
+            </div>
             {/* SATUAN */}
             <div>
               <label className="mb-2 block text-[11px] font-semibold text-[#52657E]">
@@ -230,6 +264,7 @@ function ItemFormModal({ item, categories, onClose, onSuccess }) {
                 value={form.min_stock}
                 onChange={handleChange}
                 min="0"
+                step="0.001"
                 required
                 className="h-10 w-full rounded-lg border border-[#D5E7F7] px-3 text-xs outline-none focus:border-[#75B9E7]"
               />

@@ -520,6 +520,22 @@ export const createIncomingTransaction = async (req, res) => {
       });
     }
 
+    const supplierId = supplier_id === null || supplier_id === undefined || supplier_id === ""
+      ? null
+      : Number(supplier_id);
+    if (transaction_type === "IN_PURCHASE" && supplierId === null) {
+      return res.status(400).json({ success: false, message: "Pemasok wajib dipilih untuk transaksi pembelian." });
+    }
+    if (supplierId !== null && (!Number.isSafeInteger(supplierId) || supplierId <= 0)) {
+      return res.status(400).json({ success: false, message: "Pemasok yang dipilih tidak valid." });
+    }
+    if (supplierId !== null) {
+      const supplierResult = await client.query("SELECT id FROM suppliers WHERE id = $1", [supplierId]);
+      if (supplierResult.rowCount === 0) {
+        return res.status(400).json({ success: false, message: "Pemasok tidak ditemukan." });
+      }
+    }
+
     // Validasi daftar barang
     if (!Array.isArray(items) || items.length === 0) {
       return res.status(400).json({
@@ -619,7 +635,7 @@ export const createIncomingTransaction = async (req, res) => {
         transactionCode,
         date,
         transaction_type,
-        supplier_id || null,
+        supplierId,
         reference || null,
         req.user.id,
         notes || null,

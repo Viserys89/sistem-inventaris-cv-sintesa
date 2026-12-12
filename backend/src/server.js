@@ -8,6 +8,13 @@ import dashboardRoutes from './routes/dashboard.routes.js';
 import itemsRoutes from './routes/items.routes.js';
 import transactionsRoutes from './routes/transactions.routes.js';
 import healthRoutes from './routes/health.routes.js';
+import projectsRoutes from './routes/projects.routes.js';
+import suppliersRoutes from './routes/suppliers.routes.js';
+import categoriesRoutes from './routes/categories.routes.js';
+import importsRoutes from './routes/imports.routes.js';
+import reportsRoutes from './routes/reports.routes.js';
+import stockOpnamesRoutes from './routes/stockOpnames.routes.js';
+import usersRoutes from './routes/users.routes.js';
 
 dotenv.config();
 
@@ -22,7 +29,7 @@ app.use(cors({
     origin: 'http://localhost:5173',
 }));
 
-app.use(express.json());
+app.use(express.json({ limit: '5mb' }));
 
 app.use(express.urlencoded({ extended: true }));
 
@@ -33,6 +40,13 @@ app.use('/api/health', healthRoutes);
 app.use('/api/dashboard', dashboardRoutes);
 app.use('/api/items', itemsRoutes);
 app.use('/api/transactions', transactionsRoutes);
+app.use('/api/projects', projectsRoutes);
+app.use('/api/suppliers', suppliersRoutes);
+app.use('/api/categories', categoriesRoutes);
+app.use('/api/imports', importsRoutes);
+app.use('/api/reports', reportsRoutes);
+app.use('/api/stock-opnames', stockOpnamesRoutes);
+app.use('/api/users', usersRoutes);
 
 // Root endpoint
 app.get('/', (req, res) => {

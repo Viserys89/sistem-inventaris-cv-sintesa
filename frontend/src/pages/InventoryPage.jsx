@@ -1,12 +1,16 @@
-import { useCallback, useEffect, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useState } from "react";
 import { Search, Plus, RefreshCw, Pencil, Ban, RotateCcw } from "lucide-react";
 
 import ItemFormModal from "../components/inventory/ItemFormModal";
 import itemService from "../services/itemService";
 import Navbar from "../components/layout/Navbar";
 import { useSearchParams } from "react-router-dom";
+import { useAuth } from "../contexts/AuthContext";
+const OpeningBalanceImportModal = lazy(() => import("../components/inventory/OpeningBalanceImportModal"));
 
 function InventoryPage() {
+  const { user } = useAuth();
+  const isAdmin = user?.role === "admin";
   const [summary, setSummary] = useState({
     total_items: 0,
     total_stock: 0,
@@ -15,7 +19,9 @@ function InventoryPage() {
 
   const [categories, setCategories] = useState([]);
   const [items, setItems] = useState([]);
-
+  const parentCategories = categories.filter((c) => !c.parent_id);
+  const getChildCategories = (parentId) =>
+    categories.filter((c) => String(c.parent_id) === String(parentId));
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("");
   const [searchParams] = useSearchParams();
@@ -31,6 +37,7 @@ function InventoryPage() {
   const [error, setError] = useState("");
 
   const [showForm, setShowForm] = useState(false);
+  const [showImportModal, setShowImportModal] = useState(false);
   const [editingItem, setEditingItem] = useState(null);
   const [actionLoading, setActionLoading] = useState(null);
   // =====================================
@@ -267,13 +274,32 @@ function InventoryPage() {
                 }}
                 className="h-[34px] rounded-[9px] border border-[#D5E7F7] bg-white px-3 text-[10px] text-[#142D50] outline-none focus:border-[#75B9E7]"
               >
-                <option value="">Semua Kategori</option>
+                                <option value="">Semua Kategori</option>
 
-                {categories.map((item) => (
-                  <option key={item.id} value={item.id}>
-                    {item.category_name}
-                  </option>
-                ))}
+                {parentCategories.map((parent) => {
+                  const children = getChildCategories(parent.id);
+
+                  if (children.length === 0) {
+                    return (
+                      <option key={parent.id} value={parent.id}>
+                        {parent.category_name}
+                      </option>
+                    );
+                  }
+
+                  return (
+                    <optgroup key={parent.id} label={parent.category_name}>
+                      <option value={parent.id}>
+                        Semua {parent.category_name}
+                      </option>
+                      {children.map((child) => (
+                        <option key={child.id} value={child.id}>
+                          {child.category_name}
+                        </option>
+                      ))}
+                    </optgroup>
+                  );
+                })}
               </select>
 
               {/* STATUS FILTER */}
@@ -307,13 +333,21 @@ function InventoryPage() {
               </button>
 
               {/* TAMBAH BARANG */}
-              <button
-                onClick={handleAddItem}
-                className="flex h-[34px] items-center gap-2 rounded-[9px] bg-[#142D50] px-4 text-[10px] font-medium text-white transition hover:bg-[#1C3C66]"
-              >
-                <Plus size={13} />
-                Tambah Barang
-              </button>
+              {isAdmin && <>
+                <button
+                  onClick={() => setShowImportModal(true)}
+                  className="flex h-[34px] items-center gap-2 rounded-[9px] border border-[#D5E7F7] bg-white px-3 text-[10px] font-medium text-[#2463A6] transition hover:bg-[#F4F8FC]"
+                >
+                  Impor Stok Awal
+                </button>
+                <button
+                  onClick={handleAddItem}
+                  className="flex h-[34px] items-center gap-2 rounded-[9px] bg-[#142D50] px-4 text-[10px] font-medium text-white transition hover:bg-[#1C3C66]"
+                >
+                  <Plus size={13} />
+                  Tambah Barang
+                </button>
+              </>}
             </div>
           </div>
 
@@ -325,11 +359,12 @@ function InventoryPage() {
                   <th className="px-4 py-3">Kode Barang</th>
                   <th className="px-4 py-3">Nama Barang</th>
                   <th className="px-4 py-3">Kategori</th>
+                                    <th className="px-4 py-3">Kualitas</th>
                   <th className="px-4 py-3">Satuan</th>
                   <th className="px-4 py-3 text-center">Stok Saat Ini</th>
                   <th className="px-4 py-3 text-center">Stok Minimum</th>
                   <th className="px-4 py-3">Status</th>
-                  <th className="px-4 py-3 text-center">Aksi</th>
+                  {isAdmin && <th className="px-4 py-3 text-center">Aksi</th>}
                 </tr>
               </thead>
 
@@ -337,7 +372,7 @@ function InventoryPage() {
                 {loading ? (
                   <tr>
                     <td
-                      colSpan="8"
+                      colSpan={isAdmin ? 9 : 8}
                       className="py-12 text-center text-[11px] text-[#91A0B4]"
                     >
                       Memuat data barang...
@@ -346,7 +381,7 @@ function InventoryPage() {
                 ) : error ? (
                   <tr>
                     <td
-                      colSpan="8"
+                      colSpan={isAdmin ? 9 : 8}
                       className="py-12 text-center text-[11px] text-red-500"
                     >
                       {error}
@@ -355,7 +390,7 @@ function InventoryPage() {
                 ) : items.length === 0 ? (
                   <tr>
                     <td
-                      colSpan="8"
+                      colSpan={isAdmin ? 9 : 8}
                       className="py-12 text-center text-[11px] text-[#91A0B4]"
                     >
                       Belum ada data barang.
@@ -375,8 +410,14 @@ function InventoryPage() {
                         {item.name}
                       </td>
 
+                                           <td className="whitespace-nowrap px-4 py-3">
+                        {item.parent_category_name
+                          ? `${item.parent_category_name} › ${item.category_name}`
+                          : item.category_name}
+                      </td>
+
                       <td className="whitespace-nowrap px-4 py-3">
-                        {item.category_name}
+                        {item.quality || "-"}
                       </td>
 
                       <td className="whitespace-nowrap px-4 py-3">
@@ -404,7 +445,7 @@ function InventoryPage() {
                         <StockBadge status={item.stock_status} />
                       </td>
 
-                      <td className="px-4 py-3">
+                      {isAdmin && <td className="px-4 py-3">
                         <div className="flex items-center justify-center gap-3">
                           <button
                             onClick={() => handleEditItem(item)}
@@ -450,7 +491,7 @@ function InventoryPage() {
                             )}
                           </button>
                         </div>
-                      </td>
+                      </td>}
                     </tr>
                   ))
                 )}
@@ -490,7 +531,7 @@ function InventoryPage() {
           </div>
         </section>
       </div>
-      {showForm && (
+      {showForm && isAdmin && (
         <ItemFormModal
           item={editingItem}
           categories={categories}
@@ -500,6 +541,18 @@ function InventoryPage() {
           }}
           onSuccess={handleFormSuccess}
         />
+      )}
+      {showImportModal && isAdmin && (
+        <Suspense fallback={<div className="fixed inset-0 z-50 grid place-items-center bg-[#142D50]/40 text-sm text-white">Memuat fitur impor...</div>}>
+          <OpeningBalanceImportModal
+            categories={categories}
+            onClose={() => setShowImportModal(false)}
+            onSuccess={async () => {
+              await fetchSummary();
+              await fetchItems();
+            }}
+          />
+        </Suspense>
       )}
     </main>
   );

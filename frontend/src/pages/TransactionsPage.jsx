@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import {
   ArrowDownToLine,
   ArrowUpFromLine,
@@ -53,12 +53,7 @@ function TransactionsPage() {
     year: "numeric",
   });
 
-  useEffect(() => {
-    // eslint-disable-next-line react-hooks/immutability
-    fetchSummary();
-  }, []);
-
-  const fetchSummary = async () => {
+  const fetchSummary = useCallback(async () => {
     try {
       setLoading(true);
 
@@ -73,8 +68,9 @@ function TransactionsPage() {
     } finally {
       setLoading(false);
     }
-  };
-  const fetchTransactions = async () => {
+  }, [month, year, setLoading, setSummary]);
+
+  const fetchTransactions = useCallback(async () => {
     try {
       setTableLoading(true);
 
@@ -103,7 +99,12 @@ function TransactionsPage() {
     } finally {
       setTableLoading(false);
     }
-  };
+  }, [search, type, startDate, endDate, currentPage, setTableLoading, setTransactions, setPagination]);
+
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    fetchSummary();
+  }, [fetchSummary]);
 
   useEffect(() => {
     const delay = setTimeout(() => {
@@ -111,7 +112,7 @@ function TransactionsPage() {
     }, 300);
 
     return () => clearTimeout(delay);
-  }, [search, type, startDate, endDate, currentPage]);
+  }, [fetchTransactions]);
 
 const summaryCards = [
   {

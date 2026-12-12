@@ -2,6 +2,7 @@ import pool from '../config/db.js';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import { z } from 'zod';
+import { normalizeRole } from '../middlewares/auth.middleware.js';
 
 const loginSchema = z.object({
     username: z.string().min(1, 'Username wajib diisi'),
@@ -30,6 +31,7 @@ export const login = async (req, res) => {
                 users.username,
                 users.password_hash,
                 users.is_active,
+                users.updated_at,
                 roles.role_name
              FROM users
              JOIN roles ON users.role_id = roles.id
@@ -45,6 +47,7 @@ export const login = async (req, res) => {
         }
 
         const user = result.rows[0];
+        const role = normalizeRole(user.role_name);
 
         // Periksa status akun
         if (!user.is_active) {
@@ -67,12 +70,20 @@ export const login = async (req, res) => {
             });
         }
 
+        if (!role) {
+            return res.status(403).json({
+                success: false,
+                message: 'Role akun tidak dikenali. Hubungi administrator.',
+            });
+        }
+
         // Buat JWT
         const token = jwt.sign(
             {
                 id: user.id,
                 username: user.username,
-                role: user.role_name,
+                role,
+                sessionVersion: user.updated_at ? new Date(user.updated_at).toISOString() : null,
             },
             process.env.JWT_SECRET,
             {
@@ -89,7 +100,7 @@ export const login = async (req, res) => {
                 id: user.id,
                 name: user.name,
                 username: user.username,
-                role: user.role_name,
+                role,
             },
         });
 

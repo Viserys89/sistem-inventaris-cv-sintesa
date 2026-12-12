@@ -31,11 +31,19 @@ CREATE TABLE users (
 CREATE TABLE categories (
     id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     category_name VARCHAR(100) NOT NULL UNIQUE,
-    description TEXT
+    description TEXT,
+    parent_id BIGINT
+        REFERENCES categories(id)
+        ON DELETE SET NULL,
+
+    CONSTRAINT check_category_not_own_parent
+        CHECK (parent_id IS NULL OR parent_id <> id)
 );
 
 
 -- 4. ITEMS
+CREATE SEQUENCE IF NOT EXISTS item_code_seq START WITH 1;
+
 CREATE TABLE items (
     id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     code VARCHAR(50) NOT NULL UNIQUE,
@@ -49,6 +57,8 @@ CREATE TABLE items (
     photo TEXT,
     description TEXT,
     is_active BOOLEAN DEFAULT TRUE,
+    quality VARCHAR(100),
+    
 
     CONSTRAINT check_min_stock CHECK (min_stock >= 0),
     CONSTRAINT check_current_stock CHECK (current_stock >= 0),
@@ -162,6 +172,30 @@ CREATE TABLE stock_adjustments (
 );
 
 
+-- 10. STOCK OPNAMES
+CREATE TABLE stock_opnames (
+    id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    opname_code VARCHAR(60) NOT NULL UNIQUE,
+    opname_date TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    notes TEXT,
+    user_id BIGINT NOT NULL REFERENCES users(id),
+    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE stock_opname_details (
+    id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    stock_opname_id BIGINT NOT NULL REFERENCES stock_opnames(id),
+    item_id BIGINT NOT NULL REFERENCES items(id),
+    system_stock NUMERIC(14,3) NOT NULL,
+    physical_stock NUMERIC(14,3) NOT NULL,
+    difference NUMERIC(14,3) GENERATED ALWAYS AS (physical_stock - system_stock) STORED,
+    reason TEXT,
+    CONSTRAINT check_opname_system_stock CHECK (system_stock >= 0),
+    CONSTRAINT check_opname_physical_stock CHECK (physical_stock >= 0),
+    CONSTRAINT unique_opname_item UNIQUE (stock_opname_id, item_id)
+);
+
+
 -- 10. PRODUCTS
 CREATE TABLE products (
     id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
@@ -216,6 +250,14 @@ ON transaction_details(project_id);
 CREATE INDEX idx_activity_logs_user
 ON activity_logs(user_id);
 
+CREATE INDEX idx_categories_parent
+ON categories(parent_id);
+
+CREATE INDEX idx_stock_opnames_date
+ON stock_opnames(opname_date);
+
+CREATE INDEX idx_stock_opname_details_item
+ON stock_opname_details(item_id);
 
 -- ==========================================
 -- INITIAL ROLES
@@ -223,8 +265,8 @@ ON activity_logs(user_id);
 
 INSERT INTO roles (role_name)
 VALUES
-    ('owner'),
-    ('staff_admin');
+    ('admin'),
+    ('pengguna');
 
 
 COMMIT;

@@ -3,13 +3,21 @@ import api from '../services/api';
 
 const AuthContext = createContext(null);
 
+const normalizeRole = (role) => {
+    if (role === 'owner' || role === 'admin') return 'admin';
+    if (role === 'staff_admin' || role === 'pengguna') return 'pengguna';
+    return null;
+};
+
+const normalizeUser = (user) => user ? { ...user, role: normalizeRole(user.role) } : null;
+
 const getStoredUser = () => {
     try {
         const savedUser =
             localStorage.getItem('user') ||
             sessionStorage.getItem('user');
 
-        return savedUser ? JSON.parse(savedUser) : null;
+        return savedUser ? normalizeUser(JSON.parse(savedUser)) : null;
     } catch {
         localStorage.removeItem('user');
         sessionStorage.removeItem('user');
@@ -37,7 +45,8 @@ export const AuthProvider = ({ children }) => {
                 password,
             });
 
-            const { token, user: userData } = response.data;
+            const { token, user: responseUser } = response.data;
+            const userData = normalizeUser(responseUser);
 
             clearStorage();
 

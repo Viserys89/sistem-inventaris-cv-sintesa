@@ -2,9 +2,11 @@ import { useEffect, useState } from "react";
 import { X, Plus, Trash2 } from "lucide-react";
 import itemService from "../../services/itemService";
 import transactionService from "../../services/transactionService";
+import masterDataService from "../../services/masterDataService";
 
 const OutgoingTransactionModal = ({ onClose, onSuccess }) => {
   const [items, setItems] = useState([]);
+  const [projects, setProjects] = useState([]);
   const [loadingItems, setLoadingItems] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
@@ -57,6 +59,9 @@ const OutgoingTransactionModal = ({ onClose, onSuccess }) => {
     };
 
     fetchItems();
+    masterDataService.getProjects()
+      .then((response) => setProjects(response.data || []))
+      .catch(() => setProjects([]));
   }, []);
 
   const handleClose = () => {
@@ -124,7 +129,7 @@ const OutgoingTransactionModal = ({ onClose, onSuccess }) => {
       form.transaction_type === "OUT_PROJECT" &&
       (!form.project_id || Number(form.project_id) <= 0)
     ) {
-      setError("Project ID wajib diisi untuk pengeluaran proyek.");
+      setError("Proyek wajib dipilih untuk pengeluaran proyek.");
       return;
     }
 
@@ -209,21 +214,21 @@ const OutgoingTransactionModal = ({ onClose, onSuccess }) => {
 
   return (
     <div
-      className={`fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4 backdrop-blur-sm ${
+      className={`fixed inset-0 z-50 flex items-end justify-center bg-slate-900/40 p-2 backdrop-blur-sm sm:items-center sm:p-4 ${
         isClosing
           ? "modal-backdrop-exit"
           : "modal-backdrop-enter"
       }`}
     >
       <div
-        className={`max-h-[90vh] w-full max-w-3xl overflow-y-auto rounded-3xl bg-white shadow-2xl ${
+        className={`flex max-h-[calc(100dvh-1rem)] w-full max-w-3xl flex-col overflow-hidden rounded-2xl bg-white shadow-2xl sm:max-h-[90vh] sm:rounded-3xl ${
           isClosing
             ? "modal-content-exit"
             : "modal-content-enter"
         }`}
       >
         {/* HEADER */}
-        <div className="flex items-center justify-between border-b border-slate-100 px-7 py-5">
+        <div className="flex shrink-0 items-center justify-between border-b border-slate-100 px-4 py-4 sm:px-7 sm:py-5">
           <div>
             <h2 className="text-xl font-bold text-[#142D50]">
               Transaksi Barang Keluar
@@ -243,7 +248,7 @@ const OutgoingTransactionModal = ({ onClose, onSuccess }) => {
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="space-y-6 p-7">
+        <form onSubmit={handleSubmit} className="min-h-0 overflow-y-auto space-y-5 p-4 sm:space-y-6 sm:p-7">
           {/* INFORMASI TRANSAKSI */}
           <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
             <div>
@@ -283,23 +288,21 @@ const OutgoingTransactionModal = ({ onClose, onSuccess }) => {
             {form.transaction_type === "OUT_PROJECT" && (
               <div>
                 <label className="mb-2 block text-sm font-semibold text-slate-700">
-                  Project ID
+                  Proyek
                 </label>
 
-                <input
-                  type="number"
+                <select
                   name="project_id"
-                  min="1"
                   value={form.project_id}
                   onChange={handleFormChange}
                   required
-                  placeholder="Masukkan ID proyek"
                   className="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none transition-colors focus:border-blue-400"
-                />
+                >
+                  <option value="">Pilih proyek...</option>
+                  {projects.map((project) => <option key={project.id} value={project.id}>{project.project_code} - {project.project_name}</option>)}
+                </select>
 
-                <p className="mt-1 text-xs text-slate-400">
-                  Masukkan ID proyek yang terdaftar di database.
-                </p>
+                {projects.length === 0 && <p className="mt-1 text-xs text-slate-400">Belum ada proyek. Hubungi admin untuk menambahkannya.</p>}
               </div>
             )}
 
@@ -404,7 +407,7 @@ const OutgoingTransactionModal = ({ onClose, onSuccess }) => {
                                 key={item.id}
                                 value={item.id}
                               >
-                                {item.code} - {item.name}
+                               {item.code} - {item.name}{item.quality ? ` (${item.quality})` : ""}
                               </option>
                             ))}
                           </select>
@@ -477,12 +480,12 @@ const OutgoingTransactionModal = ({ onClose, onSuccess }) => {
           )}
 
           {/* FOOTER */}
-          <div className="flex justify-end gap-3 border-t border-slate-100 pt-5">
+          <div className="sticky bottom-0 -mx-4 flex justify-end gap-2 border-t border-slate-100 bg-white px-4 py-3 sm:-mx-7 sm:gap-3 sm:px-7 sm:py-5">
             <button
               type="button"
               onClick={handleClose}
               disabled={submitting || isClosing}
-              className="rounded-xl border border-slate-200 px-5 py-3 text-sm font-semibold text-slate-600 transition-all duration-200 hover:bg-slate-50 disabled:cursor-not-allowed"
+              className="rounded-xl border border-slate-200 px-4 py-2.5 text-xs font-semibold text-slate-600 transition-all duration-200 hover:bg-slate-50 disabled:cursor-not-allowed sm:px-5 sm:py-3 sm:text-sm"
             >
               Batal
             </button>
@@ -490,7 +493,7 @@ const OutgoingTransactionModal = ({ onClose, onSuccess }) => {
             <button
               type="submit"
               disabled={submitting || loadingItems || items.length === 0 || isClosing}
-              className="rounded-xl bg-[#2463A6] px-6 py-3 text-sm font-semibold text-white shadow-lg shadow-blue-900/10 transition-all duration-200 hover:bg-[#142D50] disabled:cursor-not-allowed disabled:opacity-50"
+              className="rounded-xl bg-[#2463A6] px-4 py-2.5 text-xs font-semibold text-white shadow-lg shadow-blue-900/10 transition-all duration-200 hover:bg-[#142D50] disabled:cursor-not-allowed disabled:opacity-50 sm:px-6 sm:py-3 sm:text-sm"
             >
               {submitting
                 ? "Menyimpan..."

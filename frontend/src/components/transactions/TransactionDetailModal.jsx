@@ -80,21 +80,21 @@ const TransactionDetailModal = ({ transactionId, onClose }) => {
 
   return (
     <div
-      className={`fixed inset-0 z-[60] flex items-center justify-center bg-slate-900/40 p-4 backdrop-blur-sm ${
+      className={`fixed inset-0 z-[60] flex items-end justify-center bg-slate-900/40 p-2 backdrop-blur-sm sm:items-center sm:p-4 ${
         isClosing
           ? "modal-backdrop-exit"
           : "modal-backdrop-enter"
       }`}
     >
       <div
-        className={`max-h-[90vh] w-full max-w-3xl overflow-y-auto rounded-3xl bg-white shadow-2xl ${
+        className={`max-h-[calc(100dvh-1rem)] w-full max-w-3xl overflow-y-auto rounded-2xl bg-white shadow-2xl sm:max-h-[90vh] sm:rounded-3xl ${
           isClosing
             ? "modal-content-exit"
             : "modal-content-enter"
         }`}
       >
         {/* HEADER */}
-        <div className="flex items-center justify-between border-b border-slate-100 px-7 py-5">
+        <div className="sticky top-0 z-10 flex items-center justify-between border-b border-slate-100 bg-white px-4 py-4 sm:px-7 sm:py-5">
           <div>
             <h2 className="text-xl font-bold text-[#142D50]">
               Detail Transaksi
@@ -114,7 +114,7 @@ const TransactionDetailModal = ({ transactionId, onClose }) => {
           </button>
         </div>
 
-        <div className="p-7">
+        <div className="p-4 sm:p-7">
           {loading ? (
             <div className="flex flex-col items-center justify-center py-16">
               <LoaderCircle
@@ -349,7 +349,7 @@ const TransactionDetailModal = ({ transactionId, onClose }) => {
         </div>
 
         {/* FOOTER */}
-        <div className="flex justify-end border-t border-slate-100 px-7 py-5">
+        <div className="sticky bottom-0 flex justify-end border-t border-slate-100 bg-white px-4 py-3 sm:px-7 sm:py-5">
           <button
             type="button"
             onClick={handleClose}
