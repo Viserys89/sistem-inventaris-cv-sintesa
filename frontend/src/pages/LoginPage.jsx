@@ -33,7 +33,7 @@ function LoginPage() {
     };
 
     return (
-        <main className="relative flex min-h-screen items-center justify-center overflow-hidden bg-[radial-gradient(ellipse_at_center,#FFFFFF_0%,#EAF5FC_55%,#DCECF8_100%)] px-5 py-10">
+        <main className="page-enter relative flex min-h-screen items-center justify-center overflow-hidden bg-[radial-gradient(ellipse_at_center,#FFFFFF_0%,#EAF5FC_55%,#DCECF8_100%)] px-5 py-10">
 
             {/* Login Card */}
             <section className="w-full max-w-[420px] rounded-[24px] border border-white/80 bg-white/75 px-8 py-10 shadow-[0_12px_45px_rgba(20,45,80,0.07)] backdrop-blur-xl sm:px-10 sm:py-12">
@@ -176,16 +176,12 @@ function LoginPage() {
                                 className="h-4 w-4 cursor-pointer accent-[#2463A6]"
                             />
 
-                            Remember me
+                            Ingat saya
                         </label>
 
-                        <button
-                            type="button"
-                            className="text-[13px] font-medium text-[#2463A6] transition hover:text-[#142D50]"
-                            onClick={() => alert('Fitur lupa password akan tersedia pada pengembangan berikutnya.')}
-                        >
-                            Forgot password?
-                        </button>
+                        <p className="text-right text-[11px] text-[#60758D]">
+                            Lupa password? Hubungi admin.
+                        </p>
                     </div>
 
                     {/* Login Button */}

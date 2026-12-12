@@ -1,10 +1,14 @@
 @import "tailwindcss";
 
+@theme {
+    --font-sans: 'Plus Jakarta Sans', 'Inter', ui-sans-serif, system-ui, sans-serif;
+}
+
 :root {
-    font-family: 'Inter', sans-serif;
+    font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
 
     color: #142D50;
-    background: #F4F7FA;
+    background: #edf5ff;
 
     font-synthesis: none;
     text-rendering: optimizeLegibility;
@@ -18,9 +22,12 @@
     --color-ice: #EAF5FC;
     --color-white: #FFFFFF;
     --color-gray: #F4F7FA;
+    --color-glass: rgba(255, 255, 255, 0.72);
+    --color-glass-border: rgba(255, 255, 255, 0.88);
 
     --radius-card: 16px;
-    --shadow-soft: 0 4px 18px rgba(20, 45, 80, 0.035);
+    --shadow-soft: 0 14px 38px rgba(34, 84, 140, 0.08);
+    --shadow-glass: 0 18px 48px rgba(37, 93, 150, 0.09), inset 0 1px 0 rgba(255, 255, 255, 0.88);
 }
 
 * {
@@ -37,18 +44,39 @@ body,
 
 body {
     min-height: 100vh;
+    isolation: isolate;
     background:
-        radial-gradient(
-            circle at 12% 20%,
-            rgba(117, 185, 231, 0.13),
-            transparent 30%
-        ),
-        radial-gradient(
-            circle at 88% 85%,
-            rgba(117, 185, 231, 0.12),
-            transparent 30%
-        ),
-        #F4F7FA;
+        radial-gradient(ellipse at 8% 4%, rgba(109, 184, 255, 0.2), transparent 35%),
+        radial-gradient(ellipse at 92% 18%, rgba(145, 213, 255, 0.2), transparent 32%),
+        radial-gradient(ellipse at 68% 94%, rgba(89, 154, 239, 0.11), transparent 34%),
+        linear-gradient(145deg, #f8fbff 0%, #edf5ff 48%, #f5f9ff 100%);
+    background-attachment: fixed;
+    color: #142d50;
+}
+
+body::before,
+body::after {
+    position: fixed;
+    z-index: -1;
+    width: 24rem;
+    height: 24rem;
+    border-radius: 9999px;
+    content: "";
+    filter: blur(90px);
+    opacity: 0.27;
+    pointer-events: none;
+}
+
+body::before {
+    top: 18%;
+    left: -12rem;
+    background: #8dccff;
+}
+
+body::after {
+    right: -12rem;
+    bottom: 8%;
+    background: #9bbcff;
 }
 
 button,
@@ -60,6 +88,113 @@ textarea {
 
 button {
     cursor: pointer;
+}
+
+button,
+a,
+input,
+select,
+textarea {
+    -webkit-tap-highlight-color: transparent;
+}
+
+button:not(:disabled) {
+    transition: transform 180ms ease, box-shadow 180ms ease, background-color 180ms ease, color 180ms ease;
+}
+
+button:not(:disabled):hover {
+    transform: translateY(-1px);
+}
+
+button:not(:disabled):active {
+    transform: translateY(0) scale(0.985);
+}
+
+:focus-visible {
+    outline: 3px solid rgba(71, 153, 231, 0.55);
+    outline-offset: 2px;
+}
+
+input:not([type="checkbox"]):not([type="radio"]),
+select,
+textarea {
+    border-color: rgba(152, 188, 222, 0.55);
+    background-color: rgba(255, 255, 255, 0.72);
+    transition: border-color 180ms ease, box-shadow 180ms ease, background-color 180ms ease;
+}
+
+select:not([multiple]) {
+    appearance: none;
+    padding-right: 2.35rem;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2352647D' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m7 10 5 5 5-5'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.8rem center;
+    background-size: 14px;
+}
+
+select option {
+    background: #fff;
+    color: #142d50;
+}
+
+input[class~="text-sm"],
+select[class~="text-sm"],
+textarea[class~="text-sm"],
+button[class~="text-sm"] {
+    font-size: 0.8125rem;
+    line-height: 1.25rem;
+}
+
+input:not([type="checkbox"]):not([type="radio"]):focus,
+select:focus,
+textarea:focus {
+    border-color: #69aee8;
+    background-color: rgba(255, 255, 255, 0.96);
+    box-shadow: 0 0 0 4px rgba(105, 174, 232, 0.14);
+    outline: none;
+}
+
+/* Soft glass surfaces throughout the signed-in application. */
+.page-enter section,
+.page-enter [class~="bg-white"] {
+    border-color: rgba(255, 255, 255, 0.84) !important;
+    background-color: rgba(255, 255, 255, 0.69) !important;
+    box-shadow: var(--shadow-glass);
+    -webkit-backdrop-filter: blur(18px) saturate(150%);
+    backdrop-filter: blur(18px) saturate(150%);
+}
+
+.glass-nav {
+    position: relative;
+    z-index: 40;
+    border-color: rgba(255, 255, 255, 0.9) !important;
+    background: rgba(255, 255, 255, 0.74) !important;
+    box-shadow: 0 12px 36px rgba(31, 81, 137, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.95) !important;
+    -webkit-backdrop-filter: blur(22px) saturate(160%);
+    backdrop-filter: blur(22px) saturate(160%);
+}
+
+.glass-nav .notification-popover {
+    z-index: 80;
+    border-color: rgba(202, 221, 240, 0.95) !important;
+    background-color: rgba(255, 255, 255, 0.97) !important;
+    box-shadow: 0 24px 64px rgba(20, 55, 99, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.98) !important;
+    -webkit-backdrop-filter: blur(24px) saturate(170%);
+    backdrop-filter: blur(24px) saturate(170%);
+}
+
+.page-enter > div > * {
+    animation: surfaceReveal 480ms cubic-bezier(0.2, 0.75, 0.25, 1) both;
+}
+
+.page-enter > div > *:nth-child(2) { animation-delay: 35ms; }
+.page-enter > div > *:nth-child(3) { animation-delay: 70ms; }
+.page-enter > div > *:nth-child(4) { animation-delay: 105ms; }
+.page-enter > div > *:nth-child(5) { animation-delay: 140ms; }
+
+@keyframes surfaceReveal {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
 }
 
 /* Menjaga posisi konten agar tidak bergeser karena scrollbar */
@@ -96,11 +231,74 @@ html {
 
 /* Animasi masuk modal */
 .modal-backdrop-enter {
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
   animation: modalBackdropIn 200ms ease-out both;
 }
 
 .modal-content-enter {
-  animation: modalContentIn 220ms ease-out both;
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  background-color: rgba(255, 255, 255, 0.9);
+  box-shadow: 0 28px 90px rgba(20, 55, 99, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  -webkit-backdrop-filter: blur(20px) saturate(150%);
+  backdrop-filter: blur(20px) saturate(150%);
+  animation: modalContentIn 260ms cubic-bezier(0.2, 0.75, 0.25, 1) both;
+}
+
+/* Shared modal system: readable glass surface, consistent form controls and spacing. */
+.modal-surface,
+.modal-content-enter,
+.modal-content-exit {
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.96), rgba(242, 248, 255, 0.94));
+  box-shadow: 0 28px 90px rgba(20, 55, 99, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.96);
+  -webkit-backdrop-filter: blur(24px) saturate(155%);
+  backdrop-filter: blur(24px) saturate(155%);
+}
+
+.modal-header {
+  border-bottom: 1px solid rgba(198, 218, 239, 0.72);
+  background: linear-gradient(110deg, rgba(255, 255, 255, 0.86), rgba(238, 247, 255, 0.76));
+}
+
+.modal-surface input:not([type="checkbox"]):not([type="radio"]),
+.modal-surface select,
+.modal-surface textarea {
+  border-color: rgba(155, 188, 219, 0.62);
+  border-radius: 0.75rem;
+  background-color: rgba(255, 255, 255, 0.74);
+  color: #263e5d;
+  font-size: 0.8125rem;
+}
+
+.modal-surface input::placeholder,
+.modal-surface textarea::placeholder {
+  color: #91a0b4;
+  opacity: 1;
+}
+
+.modal-surface input:not([type="checkbox"]):not([type="radio"]):focus,
+.modal-surface select:focus,
+.modal-surface textarea:focus {
+  border-color: #68aee8;
+  background-color: rgba(255, 255, 255, 0.97);
+  box-shadow: 0 0 0 4px rgba(105, 174, 232, 0.15);
+}
+
+.modal-surface label {
+  color: #405775;
+  font-size: 0.8125rem;
+  line-height: 1.25rem;
+}
+
+.modal-footer {
+  position: relative;
+  z-index: 2;
+  border-top: 1px solid rgba(202, 221, 240, 0.78);
+  background: linear-gradient(115deg, rgba(255, 255, 255, 0.9), rgba(239, 247, 255, 0.82));
+  box-shadow: 0 -8px 24px rgba(31, 81, 137, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.88);
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
+  backdrop-filter: blur(20px) saturate(160%);
 }
 
 /* Animasi keluar modal */
@@ -150,4 +348,196 @@ html {
     opacity: 0;
     transform: translateY(5px) scale(0.98);
   }
+}
+
+/* Dark theme overrides the existing utility-based UI without changing layout. */
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --color-glass: rgba(20, 35, 56, 0.78);
+  --color-glass-border: rgba(130, 165, 205, 0.2);
+  --shadow-glass: 0 18px 48px rgba(0, 0, 0, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+}
+
+html[data-theme="dark"] body {
+  background:
+    radial-gradient(ellipse at 8% 4%, rgba(40, 105, 168, 0.19), transparent 35%),
+    radial-gradient(ellipse at 92% 18%, rgba(31, 87, 138, 0.18), transparent 32%),
+    linear-gradient(145deg, #0b1422 0%, #101d2e 52%, #111a29 100%);
+  color: #e5eef9;
+}
+
+html[data-theme="dark"] body::before,
+html[data-theme="dark"] body::after { opacity: 0.12; }
+
+html[data-theme="dark"] .page-enter section,
+html[data-theme="dark"] .page-enter [class*="bg-white"] {
+  border-color: rgba(154, 184, 216, 0.16) !important;
+  background-color: rgba(23, 39, 60, 0.78) !important;
+  box-shadow: var(--shadow-glass);
+  color: #dbe7f5;
+}
+
+html[data-theme="dark"] .glass-nav {
+  border-color: rgba(153, 188, 224, 0.18) !important;
+  background: rgba(17, 31, 49, 0.86) !important;
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.04) !important;
+}
+
+html[data-theme="dark"] .glass-nav .notification-popover {
+  border-color: rgba(153, 188, 224, 0.2) !important;
+  background-color: rgba(22, 38, 59, 0.98) !important;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.5) !important;
+}
+
+html[data-theme="dark"] .modal-surface,
+html[data-theme="dark"] .modal-content-enter,
+html[data-theme="dark"] .modal-content-exit {
+  border-color: rgba(166, 196, 229, 0.2);
+  background: linear-gradient(145deg, rgba(24, 41, 63, 0.98), rgba(17, 32, 51, 0.98));
+  box-shadow: 0 28px 90px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+html[data-theme="dark"] .modal-header,
+html[data-theme="dark"] .modal-footer {
+  border-color: rgba(153, 188, 224, 0.16);
+  background: linear-gradient(115deg, rgba(29, 48, 72, 0.98), rgba(21, 38, 59, 0.98));
+  box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.025);
+}
+
+html[data-theme="dark"] input:not([type="checkbox"]):not([type="radio"]),
+html[data-theme="dark"] select,
+html[data-theme="dark"] textarea {
+  border-color: rgba(143, 175, 210, 0.28);
+  background-color: rgba(13, 26, 43, 0.78);
+  color: #e3edf9;
+}
+
+html[data-theme="dark"] input::placeholder,
+html[data-theme="dark"] textarea::placeholder { color: #91a6bf; }
+html[data-theme="dark"] select option { background: #17273c; color: #e3edf9; }
+html[data-theme="dark"] input:focus,
+html[data-theme="dark"] select:focus,
+html[data-theme="dark"] textarea:focus { background-color: #16283e; }
+
+/* Readable text colors across Tailwind and existing brand color utilities. */
+html[data-theme="dark"] [class*="text-[#142D50]"],
+html[data-theme="dark"] [class*="text-slate-800"],
+html[data-theme="dark"] [class*="text-slate-700"],
+html[data-theme="dark"] [class*="text-[#52647D]"],
+html[data-theme="dark"] [class*="text-[#52657E]"],
+html[data-theme="dark"] [class*="text-[#60758D]"],
+html[data-theme="dark"] [class*="text-[#718096]"],
+html[data-theme="dark"] [class*="text-[#8290A5]"],
+html[data-theme="dark"] [class*="text-slate-600"],
+html[data-theme="dark"] [class*="text-slate-500"],
+html[data-theme="dark"] [class*="text-slate-400"] { color: #c4d3e5 !important; }
+
+html[data-theme="dark"] [class*="border-[#D5E7F7]"],
+html[data-theme="dark"] [class*="border-[#DCEAF5]"],
+html[data-theme="dark"] [class*="border-[#DCE8F4]"],
+html[data-theme="dark"] [class*="border-[#EDF2F7]"],
+html[data-theme="dark"] [class*="border-slate-100"],
+html[data-theme="dark"] [class*="border-slate-200"] { border-color: rgba(153, 188, 224, 0.18) !important; }
+
+html[data-theme="dark"] [class*="bg-slate-50"],
+html[data-theme="dark"] [class*="bg-[#F8FAFC]"],
+html[data-theme="dark"] [class*="bg-[#F8FBFE]"],
+html[data-theme="dark"] [class*="bg-[#F4F7FA]"],
+html[data-theme="dark"] [class*="bg-[#F4F8FC]"],
+html[data-theme="dark"] [class*="bg-[#F0F6FC]"],
+html[data-theme="dark"] [class*="bg-blue-50"] { background-color: rgba(47, 76, 111, 0.42) !important; }
+
+html[data-theme="dark"] [class*="bg-emerald-50"] { background-color: rgba(20, 91, 70, 0.28) !important; }
+html[data-theme="dark"] [class*="bg-amber-50"],
+html[data-theme="dark"] [class*="bg-yellow-50"] { background-color: rgba(112, 78, 20, 0.3) !important; }
+html[data-theme="dark"] [class*="bg-red-50"] { background-color: rgba(116, 42, 51, 0.3) !important; }
+
+html[data-theme="dark"] [class*="hover:bg-slate-50"]:hover,
+html[data-theme="dark"] [class*="hover:bg-slate-100"]:hover,
+html[data-theme="dark"] [class*="hover:bg-[#F8FAFC]"]:hover,
+html[data-theme="dark"] [class*="hover:bg-[#F0F6FC]"]:hover { background-color: rgba(81, 116, 157, 0.26) !important; }
+
+html[data-theme="dark"] .theme-toggle { color: #d8e8fa; }
+html[data-theme="dark"] .theme-toggle:hover { background-color: rgba(86, 126, 171, 0.3); }
+
+/* Inventory data table gets its own stronger contrast and row rhythm. */
+.inventory-table thead {
+  background: #f2f7fc;
+}
+
+.inventory-table th {
+  color: #61758e;
+  letter-spacing: 0.045em;
+}
+
+.inventory-table tbody tr:nth-child(even) {
+  background-color: rgba(239, 246, 253, 0.58);
+}
+
+.inventory-table tbody tr:hover {
+  background-color: #eaf4fd;
+}
+
+.inventory-table tbody td {
+  color: #344b68;
+}
+
+.inventory-table tbody td:nth-child(2) {
+  color: #183655;
+  font-weight: 600;
+}
+
+html[data-theme="dark"] .inventory-table thead {
+  background: #1a3049;
+}
+
+html[data-theme="dark"] .inventory-table thead tr {
+  border-color: rgba(161, 190, 220, 0.2);
+}
+
+html[data-theme="dark"] .inventory-table th {
+  color: #bfd0e3 !important;
+}
+
+html[data-theme="dark"] .inventory-table tbody tr {
+  border-color: rgba(151, 181, 213, 0.14) !important;
+  background-color: #14263b;
+}
+
+html[data-theme="dark"] .inventory-table tbody tr:nth-child(even) {
+  background-color: #192d45;
+}
+
+html[data-theme="dark"] .inventory-table tbody tr:hover {
+  background-color: #24415f !important;
+}
+
+html[data-theme="dark"] .inventory-table tbody td {
+  color: #d5e1ef !important;
+}
+
+html[data-theme="dark"] .inventory-table tbody td:nth-child(2) {
+  color: #f1f6fd !important;
+  font-weight: 600;
+}
+
+html[data-theme="dark"] .inventory-table tbody td.text-red-500,
+html[data-theme="dark"] .inventory-table tbody td.text-orange-500 {
+  font-weight: 700;
+}
+
+html[data-theme="dark"] .inventory-table button.text-\[\#2463A6\] {
+  color: #83c4ff !important;
+}
+
+html[data-theme="dark"] .recent-transactions-table tbody tr:hover {
+  background-color: #24415f !important;
+}
+
+html[data-theme="dark"] .recent-transactions-table tbody tr {
+  border-color: rgba(151, 181, 213, 0.14) !important;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  body, .glass-nav, .modal-surface { transition: background-color 220ms ease, color 220ms ease, border-color 220ms ease; }
 }

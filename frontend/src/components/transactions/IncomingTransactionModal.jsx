@@ -177,12 +177,12 @@ function IncomingTransactionModal({ onClose, onSuccess }) {
       }`}
     >
       <div
-        className={`flex max-h-[calc(100dvh-1rem)] w-full max-w-2xl flex-col overflow-hidden rounded-2xl bg-white shadow-xl sm:max-h-[90vh] ${
+        className={`modal-surface flex max-h-[calc(100dvh-1rem)] w-full max-w-2xl flex-col overflow-hidden rounded-2xl sm:max-h-[90vh] ${
           isClosing ? "modal-content-exit" : "modal-content-enter"
         }`}
       >
         {/* Header */}
-        <div className="flex shrink-0 items-center justify-between border-b border-slate-100 px-4 py-4 sm:px-6 sm:py-5">
+        <div className="modal-header flex shrink-0 items-center justify-between px-4 py-4 sm:px-6 sm:py-5">
           <div>
             <h2 className="text-lg font-bold text-slate-800">
               Transaksi Barang Masuk
@@ -429,7 +429,7 @@ function IncomingTransactionModal({ onClose, onSuccess }) {
           </div>
 
           {/* Footer */}
-          <div className="flex shrink-0 justify-end gap-2 border-t border-slate-100 bg-white px-4 py-3 sm:gap-3 sm:px-6 sm:py-4">
+          <div className="modal-footer flex shrink-0 justify-end gap-2 px-4 py-3 sm:gap-3 sm:px-6 sm:py-4">
             <button
               type="button"
               onClick={handleClose}

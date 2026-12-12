@@ -14,6 +14,8 @@ import {
   AlertTriangle,
   ChevronRight,
   UsersRound,
+  Moon,
+  Sun,
 } from "lucide-react";
 
 import { NavLink } from "react-router-dom";
@@ -33,6 +35,12 @@ function Navbar() {
   const [lowStockItems, setLowStockItems] = useState([]);
   const [notificationLoading, setNotificationLoading] = useState(true);
   const [notificationError, setNotificationError] = useState("");
+  const [theme, setTheme] = useState(() => localStorage.getItem("cv-sintesa-theme") || "light");
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+    localStorage.setItem("cv-sintesa-theme", theme);
+  }, [theme]);
 
   const loadNotifications = useCallback(async () => {
     setNotificationLoading(true);
@@ -93,17 +101,14 @@ function Navbar() {
     { name: "Kategori", path: "/categories", icon: Tags },
     ...(user?.role === "admin" ? [{ name: "Pengguna", path: "/users", icon: UsersRound }] : []),
     { name: "Stock Opname", path: "/stock-opname", icon: ClipboardCheck },
-  ];
-
-  const reportMenu = [
     { name: "Laporan", icon: FileBarChart, path: "/reports" },
   ];
 
   return (
-   <nav className="mb-7 grid min-h-[64px] grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 rounded-2xl border border-[#D5E7F7] bg-white px-3 py-3 shadow-[0_4px_18px_rgba(20,45,80,0.035)] sm:gap-4 sm:px-5">
-      <div className="flex h-9 w-9 shrink-0 items-center justify-center">
+   <nav className="glass-nav relative z-40 mb-7 grid min-h-[64px] grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 rounded-2xl border border-[#D5E7F7] bg-white px-3 py-3 shadow-[0_4px_18px_rgba(20,45,80,0.035)] sm:gap-4 sm:px-5">
+      <div className="flex h-10 w-10 shrink-0 items-center justify-center">
         <img
-          src="/logomitra.jpg"
+          src="/logo.webp"
           alt="Logo CV Sintesa Mandiri Karya"
           className="h-full w-full object-contain"
         />
@@ -116,9 +121,9 @@ function Navbar() {
             key={item.name}
             to={item.path}
             className={({ isActive }) =>
-             `shrink-0 whitespace-nowrap rounded-full px-2.5 py-2 text-[10px] font-medium leading-none font-sans transition-all duration-200 ease-out sm:px-3 ${
+             `shrink-0 whitespace-nowrap rounded-full px-2.5 py-2 text-[11px] font-medium leading-none font-sans transition-all duration-200 ease-out sm:px-3 ${
                 isActive
-                  ? "bg-[#142D50] text-white"
+                  ? "bg-gradient-to-r from-[#173D6B] to-[#2878B9] text-white shadow-[0_5px_14px_rgba(36,99,166,0.2)]"
                   : "text-[#52647D] hover:bg-[#F0F6FC]"
               }`
             }
@@ -127,25 +132,19 @@ function Navbar() {
           </NavLink>
         ))}
 
-        {reportMenu.map((item) => (
-          <NavLink
-            key={item.name}
-            to={item.path}
-            className="shrink-0 whitespace-nowrap rounded-full px-2.5 py-2 text-[#52647D] transition-all duration-200 ease-out hover:bg-[#F0F6FC] sm:px-3"
-            style={{
-              fontSize: "10px",
-              fontFamily: "Inter, sans-serif",
-              fontWeight: 500,
-              lineHeight: 1,
-            }}
-          >
-            {item.name}
-          </NavLink>
-        ))}
       </div>
 
       {/* USER ACTIONS */}
    <div className="flex items-center justify-self-end gap-1 sm:gap-3">
+        <button
+          type="button"
+          onClick={() => setTheme((current) => current === "dark" ? "light" : "dark")}
+          aria-label={theme === "dark" ? "Aktifkan mode terang" : "Aktifkan mode gelap"}
+          title={theme === "dark" ? "Mode terang" : "Mode gelap"}
+          className="theme-toggle rounded-full p-2 text-[#52647D] hover:bg-[#F0F6FC]"
+        >
+          {theme === "dark" ? <Sun size={17} /> : <Moon size={17} />}
+        </button>
         <div ref={notificationRef} className="relative">
           <button
             type="button"
@@ -163,7 +162,7 @@ function Navbar() {
           </button>
 
           {notificationOpen && (
-            <section role="dialog" aria-label="Peringatan stok minimum" className="absolute right-0 top-12 z-50 w-[min(21rem,calc(100vw-2rem))] overflow-hidden rounded-2xl border border-[#D5E7F7] bg-white shadow-xl">
+            <section role="dialog" aria-label="Peringatan stok minimum" className="notification-popover absolute right-0 top-12 z-[80] w-[min(21rem,calc(100vw-2rem))] overflow-hidden rounded-2xl border border-[#D5E7F7] bg-white shadow-xl">
               <div className="flex items-start justify-between border-b border-[#EDF2F7] px-4 py-3">
                 <div>
                   <h2 className="text-sm font-bold text-[#142D50]">Peringatan stok minimum</h2>
@@ -202,17 +201,12 @@ function Navbar() {
           )}
         </div>
 
-        <div className="flex items-center gap-2 border-l border-[#E8EEF5] pl-3">
-          <div className="flex h-8 w-8 items-center justify-center rounded-full border border-[#CDE4FA] bg-[#F1F8FE] text-[10px] font-bold text-[#2463A6]">
-            {user?.name?.charAt(0)?.toUpperCase() || "U"}
-          </div>
-
-          <div className="hidden sm:block">
-            <p className="text-[10px] font-bold text-[#142D50]">
-              {user?.name || "Pengguna"}
+        <div className="flex min-w-0 items-center gap-2 border-l border-[#DCE8F4] pl-2 sm:gap-3 sm:pl-3">
+          <div className="max-w-[92px] min-w-0 sm:max-w-[150px]">
+            <p className="truncate text-[10px] font-bold text-[#142D50] sm:text-[11px]">
+              @{user?.username || "pengguna"}
             </p>
-
-            <p className="text-[9px] text-[#94A0AF]">
+            <p className="mt-0.5 text-[9px] font-medium text-[#60758D]">
               {user?.role === "admin" ? "Admin" : "Pengguna"}
             </p>
           </div>

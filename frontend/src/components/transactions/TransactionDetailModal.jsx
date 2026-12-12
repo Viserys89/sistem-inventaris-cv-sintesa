@@ -87,14 +87,14 @@ const TransactionDetailModal = ({ transactionId, onClose }) => {
       }`}
     >
       <div
-        className={`max-h-[calc(100dvh-1rem)] w-full max-w-3xl overflow-y-auto rounded-2xl bg-white shadow-2xl sm:max-h-[90vh] sm:rounded-3xl ${
+        className={`modal-surface max-h-[calc(100dvh-1rem)] w-full max-w-3xl overflow-y-auto rounded-2xl sm:max-h-[90vh] sm:rounded-3xl ${
           isClosing
             ? "modal-content-exit"
             : "modal-content-enter"
         }`}
       >
         {/* HEADER */}
-        <div className="sticky top-0 z-10 flex items-center justify-between border-b border-slate-100 bg-white px-4 py-4 sm:px-7 sm:py-5">
+        <div className="modal-header sticky top-0 z-10 flex items-center justify-between px-4 py-4 sm:px-7 sm:py-5">
           <div>
             <h2 className="text-xl font-bold text-[#142D50]">
               Detail Transaksi
@@ -349,12 +349,12 @@ const TransactionDetailModal = ({ transactionId, onClose }) => {
         </div>
 
         {/* FOOTER */}
-        <div className="sticky bottom-0 flex justify-end border-t border-slate-100 bg-white px-4 py-3 sm:px-7 sm:py-5">
+        <div className="modal-footer sticky bottom-0 flex justify-end px-4 py-3 sm:px-7 sm:py-5">
           <button
             type="button"
             onClick={handleClose}
             disabled={isClosing}
-            className="rounded-xl bg-[#2463A6] px-6 py-3 text-sm font-semibold text-white transition-all duration-200 hover:bg-[#142D50] disabled:cursor-not-allowed"
+            className="rounded-xl bg-[#2463A6] px-5 py-2.5 text-[13px] font-semibold text-white transition-all duration-200 hover:bg-[#142D50] disabled:cursor-not-allowed sm:px-6 sm:py-3"
           >
             Tutup
           </button>

@@ -65,7 +65,7 @@ function MasterDataPage({ type }) {
   };
 
   return (
-    <main className="page-enter min-h-screen bg-transparent px-4 py-6 md:px-6 md:py-8">
+    <main key={type} className="page-enter min-h-screen bg-transparent px-4 py-6 md:px-6 md:py-8">
       <div className="mx-auto max-w-[1200px]">
         <Navbar />
         <div className="mb-6 flex flex-wrap items-center justify-between gap-3">

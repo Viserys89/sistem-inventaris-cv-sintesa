@@ -113,12 +113,12 @@ function ItemFormModal({ item, categories, onClose, onSuccess }) {
       }}
     >
       <div
-        className={`w-full max-w-[560px] overflow-hidden rounded-2xl border border-[#D5E7F7] bg-white shadow-2xl ${
+        className={`modal-surface flex max-h-[calc(100dvh-1rem)] w-full max-w-[560px] flex-col overflow-hidden rounded-2xl sm:max-h-[90vh] ${
           isClosing ? "modal-content-exit" : "modal-content-enter"
         }`}
       >
         {/* HEADER */}
-        <div className="flex items-center justify-between border-b border-[#E7EDF4] px-6 py-5">
+        <div className="modal-header flex items-center justify-between px-5 py-4 sm:px-6 sm:py-5">
           <div className="flex items-center gap-3">
             <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#EAF5FC] text-[#2463A6]">
               <PackagePlus size={20} />
@@ -148,8 +148,8 @@ function ItemFormModal({ item, categories, onClose, onSuccess }) {
         </div>
 
         {/* FORM */}
-        <form onSubmit={handleSubmit}>
-          <div className="grid grid-cols-1 gap-4 p-6 sm:grid-cols-2">
+        <form onSubmit={handleSubmit} className="flex min-h-0 flex-1 flex-col overflow-hidden">
+          <div className="grid min-h-0 flex-1 grid-cols-1 gap-4 overflow-y-auto p-5 sm:grid-cols-2 sm:gap-5 sm:p-6">
             {/* KODE BARANG */}
             <div>
               <label className="mb-2 block text-[11px] font-semibold text-[#52657E]">
@@ -329,7 +329,7 @@ function ItemFormModal({ item, categories, onClose, onSuccess }) {
           )}
 
           {/* FOOTER */}
-          <div className="flex justify-end gap-3 border-t border-[#E7EDF4] bg-[#FAFCFE] px-6 py-4">
+          <div className="modal-footer flex justify-end gap-3 px-4 py-3 sm:px-6 sm:py-4">
             <button
               type="button"
               onClick={() => handleClose()}

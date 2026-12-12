@@ -376,7 +376,7 @@ function RecentTransactions({ transactions, onViewAll }) {
       </div>
 
       <div className="mt-5 overflow-x-auto">
-        <table className="w-full min-w-[680px] text-left">
+        <table className="recent-transactions-table w-full min-w-[680px] text-left">
           <thead>
             <tr className="border-b border-[#EDF1F5] text-[9px] font-semibold uppercase tracking-wider text-[#98A4B4]">
               <th className="pb-4 pr-4">Waktu</th>
@@ -406,7 +406,7 @@ function RecentTransactions({ transactions, onViewAll }) {
                 return (
                   <tr
                     key={`${item.id}-${item.item_id}`}
-                    className="border-b border-[#F1F4F7] last:border-0 hover:bg-[#FAFCFE]"
+                    className="border-b border-[#F1F4F7] last:border-0 transition-colors hover:bg-[#FAFCFE]"
                   >
                     <td className="py-4 pr-4">
                       <p className="text-[11px] font-semibold text-[#19385F]">

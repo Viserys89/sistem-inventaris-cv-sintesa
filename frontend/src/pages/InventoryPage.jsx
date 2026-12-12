@@ -353,9 +353,9 @@ function InventoryPage() {
 
           {/* TABLE */}
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[850px] border-collapse text-left">
+            <table className="inventory-table w-full min-w-[850px] border-collapse text-left">
               <thead>
-                <tr className="border-b border-[#E7EDF4] text-[8px] font-semibold uppercase tracking-wide text-[#8290A5]">
+                <tr className="border-b border-[#E7EDF4] text-[10px] font-semibold uppercase tracking-wide text-[#8290A5]">
                   <th className="px-4 py-3">Kode Barang</th>
                   <th className="px-4 py-3">Nama Barang</th>
                   <th className="px-4 py-3">Kategori</th>
@@ -400,7 +400,7 @@ function InventoryPage() {
                   items.map((item) => (
                     <tr
                       key={item.id}
-                      className="border-b border-[#EDF1F6] text-[10px] text-[#253B59] transition hover:bg-[#F8FBFE]"
+                      className="border-b border-[#EDF1F6] text-xs text-[#253B59] transition hover:bg-[#F8FBFE]"
                     >
                       <td className="whitespace-nowrap px-4 py-3">
                         {item.code}
