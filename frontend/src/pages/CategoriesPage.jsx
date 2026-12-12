@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Pencil, Plus, RefreshCw, Trash2, X } from 'lucide-react';
-import Navbar from '../components/layout/Navbar';
 import { useAuth } from '../contexts/AuthContext';
 import categoryService from '../services/categoryService';
 
@@ -88,7 +87,6 @@ function CategoriesPage() {
   return (
     <main className="page-enter min-h-screen bg-transparent px-4 py-6 md:px-6 md:py-8">
       <div className="mx-auto max-w-[1200px]">
-        <Navbar />
         <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
           <div><h1 className="text-2xl font-bold text-[#142D50]">Kategori Barang</h1><p className="mt-1 text-sm text-[#718096]">Kelola kategori dan subkategori inventaris.</p></div>
           <button onClick={() => loadCategories()} className="flex items-center gap-2 rounded-xl border border-[#D5E7F7] bg-white px-4 py-2.5 text-xs font-semibold text-[#52647D]"><RefreshCw size={14} /> Muat ulang</button>

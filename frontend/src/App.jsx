@@ -11,6 +11,7 @@ const CategoriesPage = lazy(() => import("./pages/CategoriesPage"));
 const ReportsPage = lazy(() => import("./pages/ReportsPage"));
 const StockOpnamePage = lazy(() => import("./pages/StockOpnamePage"));
 const UsersPage = lazy(() => import("./pages/UsersPage"));
+const AppLayout = lazy(() => import("./components/layout/AppLayout"));
 
 function App() {
   const { user } = useAuth();
@@ -30,45 +31,17 @@ function App() {
           }
         />
 
-        <Route
-          path="/dashboard"
-          element={
-            user ? (
-              <DashboardPage />
-            ) : (
-              <Navigate to="/login" replace />
-            )
-          }
-        />
-
-        <Route
-          path="/inventory"
-          element={
-            user ? (
-              <InventoryPage />
-            ) : (
-              <Navigate to="/login" replace />
-            )
-          }
-        />
-
-        <Route
-          path="/transactions"
-          element={
-            user ? (
-              <TransactionsPage />
-            ) : (
-              <Navigate to="/login" replace />
-            )
-          }
-        />
-
-        <Route path="/projects" element={user ? <MasterDataPage type="projects" /> : <Navigate to="/login" replace />} />
-        <Route path="/suppliers" element={user ? <MasterDataPage type="suppliers" /> : <Navigate to="/login" replace />} />
-        <Route path="/categories" element={user ? <CategoriesPage /> : <Navigate to="/login" replace />} />
-        <Route path="/reports" element={user ? <ReportsPage /> : <Navigate to="/login" replace />} />
-        <Route path="/stock-opname" element={user ? <StockOpnamePage /> : <Navigate to="/login" replace />} />
-        <Route path="/users" element={user?.role === "admin" ? <UsersPage /> : <Navigate to={user ? "/dashboard" : "/login"} replace />} />
+        <Route element={user ? <AppLayout /> : <Navigate to="/login" replace />}>
+          <Route path="/dashboard" element={<DashboardPage />} />
+          <Route path="/inventory" element={<InventoryPage />} />
+          <Route path="/transactions" element={<TransactionsPage />} />
+          <Route path="/projects" element={<MasterDataPage type="projects" />} />
+          <Route path="/suppliers" element={<MasterDataPage type="suppliers" />} />
+          <Route path="/categories" element={<CategoriesPage />} />
+          <Route path="/reports" element={<ReportsPage />} />
+          <Route path="/stock-opname" element={<StockOpnamePage />} />
+          <Route path="/users" element={user?.role === "admin" ? <UsersPage /> : <Navigate to="/dashboard" replace />} />
+        </Route>
 
         <Route
           path="*"

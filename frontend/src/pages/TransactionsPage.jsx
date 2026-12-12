@@ -16,7 +16,6 @@ import {
   RefreshCw,
 } from "lucide-react";
 
-import Navbar from "../components/layout/Navbar";
 import transactionService from "../services/transactionService";
 import IncomingTransactionModal from "../components/transactions/IncomingTransactionModal";
 import OutgoingTransactionModal from "../components/transactions/OutgoingTransactionModal";
@@ -206,7 +205,6 @@ const summaryCards = [
 return (
  <main className="page-enter min-h-screen bg-transparent px-4 py-6 md:px-6 md:py-8">
     <div className="mx-auto max-w-[1200px]">
-        <Navbar />
 
         {/* PAGE HEADER */}
         <div className="mb-7 flex flex-wrap items-center justify-between gap-4">
@@ -230,7 +228,7 @@ return (
         </div>
 
         {/* QUICK ACTIONS */}
-        <section className="mb-7">
+        <section className="transaction-panel mb-7">
           <div className="mb-3 flex items-center justify-between">
             <h2 className="text-sm font-bold text-[#142D50]">Aksi Transaksi</h2>
           </div>
@@ -256,7 +254,7 @@ return (
                   }}
                   key={action.title}
                   type="button"
-                  className={`group flex items-center gap-4 rounded-2xl border border-[#DCEAF5] bg-white p-5 text-left shadow-sm transition hover:-translate-y-0.5 hover:shadow-md ${action.border}`}
+                  className={`transaction-action group flex min-h-[104px] items-center gap-4 rounded-2xl border border-[#DCEAF5] bg-white/75 p-5 text-left shadow-sm transition hover:-translate-y-0.5 hover:shadow-md ${action.border}`}
                 >
                   <div
                     className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl ${action.bg} ${action.color}`}
@@ -285,7 +283,7 @@ return (
         </section>
 
         {/* SUMMARY */}
-        <section className="mb-7">
+        <section className="transaction-panel mb-7">
           <h2 className="mb-3 text-sm font-bold text-[#142D50]">
             Ringkasan Transaksi
           </h2>
@@ -297,7 +295,7 @@ return (
               return (
                 <div
                   key={card.title}
-                  className="rounded-2xl border border-[#DCEAF5] bg-white p-5 shadow-sm"
+                  className="transaction-summary-card rounded-2xl border border-[#DCEAF5] bg-white/75 p-5 shadow-sm"
                 >
                   <div className="flex items-start justify-between">
                     <div>

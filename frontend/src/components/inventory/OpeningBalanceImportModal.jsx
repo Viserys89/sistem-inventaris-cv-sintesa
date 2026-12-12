@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Download, FileSpreadsheet, Upload, X } from 'lucide-react';
 import readExcelFile from 'read-excel-file/browser';
 import api from '../../services/api';
@@ -203,14 +204,16 @@ function OpeningBalanceImportModal({ categories, onClose, onSuccess }) {
     }
   };
 
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#142D50]/40 p-4 backdrop-blur-sm">
-      <div className="max-h-[92vh] w-full max-w-5xl overflow-hidden rounded-2xl bg-white shadow-2xl">
-        <div className="flex items-center justify-between border-b border-slate-100 px-6 py-4">
+  return createPortal((
+    <>
+    <div className="modal-viewport-backdrop modal-backdrop-enter" aria-hidden="true" />
+    <div className="modal-workspace-backdrop fixed inset-0 z-[70] flex items-center justify-center bg-[#142D50]/40 p-2 backdrop-blur-sm sm:p-4">
+      <div className="modal-glass-surface flex max-h-[calc(100dvh-1rem)] w-full max-w-5xl flex-col overflow-hidden rounded-2xl sm:max-h-[92vh]">
+        <div className="modal-glass-header flex shrink-0 items-center justify-between px-5 py-4 sm:px-6">
           <div className="flex items-center gap-3"><FileSpreadsheet className="text-emerald-700" size={22} /><div><h2 className="font-bold text-[#142D50]">Impor Stok Awal</h2><p className="text-xs text-slate-500">Unggah Excel atau CSV, pratinjau, lalu simpan sebagai transaksi OPENING_BALANCE.</p></div></div>
           <button type="button" onClick={onClose} disabled={importing} className="rounded-lg p-2 text-slate-400 hover:bg-slate-100 disabled:opacity-50" aria-label="Tutup"><X size={18} /></button>
         </div>
-        <div className="max-h-[calc(92vh-70px)] space-y-4 overflow-y-auto p-6">
+        <div className="min-h-0 flex-1 space-y-4 overflow-y-auto p-5 sm:p-6">
           <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-[#F8FAFC] p-4">
             <div className="text-xs text-slate-600"><p className="font-semibold text-[#142D50]">Format kolom</p><p>Kategori, Nama Barang, Jumlah Stok, Satuan. Stok minimum, kualitas, harga, dan keterangan bersifat opsional.</p><p className="mt-1">Kategori harus sudah tersedia. Kategori kosong di baris lanjutan akan mengikuti kategori sebelumnya, seperti pada spreadsheet mitra.</p></div>
             <button type="button" onClick={downloadTemplate} className="flex items-center gap-2 rounded-lg border border-[#D5E7F7] bg-white px-3 py-2 text-xs font-semibold text-[#2463A6]"><Download size={14} /> Unduh template CSV</button>
@@ -228,12 +231,13 @@ function OpeningBalanceImportModal({ categories, onClose, onSuccess }) {
               {rows.slice(0, 300).map((row) => <tr key={`${row.sourceRow}-${row.name}`} className="border-t border-slate-100"><td className="px-3 py-2">{row.sourceRow}</td><td className="px-3 py-2 font-medium">{row.name || '—'}</td><td className="px-3 py-2">{row.category_name || '—'}</td><td className="px-3 py-2">{Number.isFinite(row.quantity) ? row.quantity : '—'}</td><td className="px-3 py-2">{row.unit || '—'}</td><td className="px-3 py-2">{row.min_stock}</td><td className={`px-3 py-2 ${row.errors.length ? 'text-red-600' : 'text-emerald-700'}`}>{row.errors.join('; ') || 'OK'}</td></tr>)}
             </tbody></table></div>
             {rows.length > 300 && <p className="text-xs text-slate-500">Menampilkan 300 baris pertama pada pratinjau; semua {rows.length} baris tetap akan divalidasi dan diproses.</p>}
-            <div className="flex justify-end gap-2"><button type="button" disabled={importing} onClick={onClose} className="rounded-lg border border-slate-200 px-4 py-2 text-xs font-semibold text-slate-600">Batal</button><button type="button" disabled={importing || invalidCount > 0} onClick={handleImport} className="rounded-lg bg-[#142D50] px-4 py-2 text-xs font-semibold text-white disabled:cursor-not-allowed disabled:opacity-40">{importing ? 'Mengimpor...' : `Impor ${rows.length} barang`}</button></div>
+            <div className="modal-footer sticky bottom-0 -mx-5 flex justify-end gap-2 px-4 py-3 sm:-mx-6 sm:px-6"><button type="button" disabled={importing} onClick={onClose} className="rounded-xl border border-slate-200 px-4 py-2.5 text-xs font-semibold text-slate-600">Batal</button><button type="button" disabled={importing || invalidCount > 0} onClick={handleImport} className="rounded-xl bg-[#2463A6] px-4 py-2.5 text-xs font-semibold text-white disabled:cursor-not-allowed disabled:opacity-40">{importing ? 'Mengimpor...' : `Impor ${rows.length} barang`}</button></div>
           </>}
         </div>
       </div>
     </div>
-  );
+    </>
+  ), document.body);
 }
 
 export default OpeningBalanceImportModal;

@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Download, RefreshCw } from 'lucide-react';
-import Navbar from '../components/layout/Navbar';
 import itemService from '../services/itemService';
 import masterDataService from '../services/masterDataService';
 import reportService from '../services/reportService';
@@ -113,7 +112,6 @@ function ReportsPage() {
   return (
     <main className="page-enter min-h-screen bg-transparent px-4 py-6 md:px-6 md:py-8">
       <div className="mx-auto max-w-[1200px]">
-        <Navbar />
         <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
           <div><h1 className="text-2xl font-bold text-[#142D50]">Laporan Persediaan</h1><p className="mt-1 text-sm text-[#718096]">Pilih laporan dan gunakan filter untuk meninjau data inventaris.</p></div>
           <div className="flex gap-2">
@@ -121,12 +119,12 @@ function ReportsPage() {
             <button type="button" onClick={downloadExcel} disabled={!rows.length || loading} className="flex items-center gap-2 rounded-xl bg-[#142D50] px-3 py-2.5 text-xs font-semibold text-white disabled:opacity-40"><Download size={14} /> Ekspor Excel (.xlsx)</button>
           </div>
         </div>
-        <section className="mb-5 grid gap-3 rounded-2xl border border-[#DCEAF5] bg-white p-4 shadow-sm sm:grid-cols-2 lg:grid-cols-4">
-          <select className="rounded-xl border border-[#D5E7F7] px-3 py-2.5 text-xs text-[#142D50]" value={type} onChange={(event) => { setType(event.target.value); setProject(''); }}>{REPORT_OPTIONS.map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select>
-          <input className="rounded-xl border border-[#D5E7F7] px-3 py-2.5 text-xs" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Cari barang atau kode..." />
-          <select className="rounded-xl border border-[#D5E7F7] px-3 py-2.5 text-xs text-[#142D50]" value={category} onChange={(event) => setCategory(event.target.value)}><option value="">Semua kategori</option>{categories.map((item) => <option key={item.id} value={item.id}>{item.full_name || item.category_name}</option>)}</select>
-          {showProject && <select className="rounded-xl border border-[#D5E7F7] px-3 py-2.5 text-xs text-[#142D50]" value={project} onChange={(event) => setProject(event.target.value)}><option value="">Semua proyek</option>{projects.map((item) => <option key={item.id} value={item.id}>{item.project_code} - {item.project_name}</option>)}</select>}
-          {showDates && <><input className="rounded-xl border border-[#D5E7F7] px-3 py-2.5 text-xs" type="date" value={startDate} onChange={(event) => setStartDate(event.target.value)} aria-label="Tanggal mulai" /><input className="rounded-xl border border-[#D5E7F7] px-3 py-2.5 text-xs" type="date" value={endDate} min={startDate || undefined} onChange={(event) => setEndDate(event.target.value)} aria-label="Tanggal akhir" /></>}
+        <section className="reports-filter-grid mb-5 grid min-w-0 gap-3 rounded-2xl border border-[#DCEAF5] bg-white p-4 shadow-sm sm:grid-cols-2 lg:grid-cols-4">
+          <select className="reports-filter-control w-full min-w-0 rounded-xl border border-[#D5E7F7] px-3 py-2.5 text-xs text-[#142D50]" value={type} onChange={(event) => { setType(event.target.value); setProject(''); }}>{REPORT_OPTIONS.map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select>
+          <input className="reports-filter-control w-full min-w-0 rounded-xl border border-[#D5E7F7] px-3 py-2.5 text-xs" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Cari barang atau kode..." />
+          <select className="reports-filter-control w-full min-w-0 rounded-xl border border-[#D5E7F7] px-3 py-2.5 text-xs text-[#142D50]" value={category} onChange={(event) => setCategory(event.target.value)}><option value="">Semua kategori</option>{categories.map((item) => <option key={item.id} value={item.id}>{item.full_name || item.category_name}</option>)}</select>
+          {showProject && <select className="reports-filter-control w-full min-w-0 rounded-xl border border-[#D5E7F7] px-3 py-2.5 text-xs text-[#142D50]" value={project} onChange={(event) => setProject(event.target.value)}><option value="">Semua proyek</option>{projects.map((item) => <option key={item.id} value={item.id}>{item.project_code} - {item.project_name}</option>)}</select>}
+          {showDates && <><input className="reports-filter-control w-full min-w-0 rounded-xl border border-[#D5E7F7] px-3 py-2.5 text-xs" type="date" value={startDate} onChange={(event) => setStartDate(event.target.value)} aria-label="Tanggal mulai" /><input className="reports-filter-control w-full min-w-0 rounded-xl border border-[#D5E7F7] px-3 py-2.5 text-xs" type="date" value={endDate} min={startDate || undefined} onChange={(event) => setEndDate(event.target.value)} aria-label="Tanggal akhir" /></>}
         </section>
         <section className="overflow-hidden rounded-2xl border border-[#DCEAF5] bg-white shadow-sm">
           <div className="flex justify-between border-b border-[#EDF2F7] px-4 py-3 text-xs"><span className="font-semibold text-[#142D50]">{REPORT_OPTIONS.find(([value]) => value === type)?.[1]}</span><span className="text-[#718096]">{loading ? 'Memuat...' : `${rows.length} baris${rows.length === 5000 ? ' (batas 5.000 baris)' : ''}`}</span></div>

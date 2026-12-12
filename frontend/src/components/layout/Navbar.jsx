@@ -1,22 +1,24 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { NavLink, useNavigate } from "react-router-dom";
 import {
+  AlertTriangle,
   Bell,
+  ChevronRight,
+  ClipboardCheck,
+  FileBarChart,
+  FolderKanban,
   LayoutDashboard,
+  LogOut,
+  Menu,
+  Moon,
   Package,
   Receipt,
-  FolderKanban,
-  FileBarChart,
-  Truck,
   Tags,
-  ClipboardCheck,
-  LogOut,
-  AlertTriangle,
-  ChevronRight,
+  Truck,
   UsersRound,
+  X,
+  Sun,
 } from "lucide-react";
-
-import { NavLink } from "react-router-dom";
 import { useAuth } from "../../contexts/AuthContext";
 import api from "../../services/api";
 
@@ -28,19 +30,26 @@ function Navbar() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   const notificationRef = useRef(null);
+  const [mobileOpen, setMobileOpen] = useState(false);
   const [notificationOpen, setNotificationOpen] = useState(false);
   const [lowStockCount, setLowStockCount] = useState(0);
   const [lowStockItems, setLowStockItems] = useState([]);
   const [notificationLoading, setNotificationLoading] = useState(true);
   const [notificationError, setNotificationError] = useState("");
+  const [theme, setTheme] = useState(() => localStorage.getItem("cv-sintesa-theme") || "light");
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+    localStorage.setItem("cv-sintesa-theme", theme);
+  }, [theme]);
 
   const loadNotifications = useCallback(async () => {
     setNotificationLoading(true);
     setNotificationError("");
     try {
       const [summaryResponse, lowStockResponse] = await Promise.all([
-      api.get("/dashboard/summary"),
-      api.get("/dashboard/low-stock"),
+        api.get("/dashboard/summary"),
+        api.get("/dashboard/low-stock"),
       ]);
       setLowStockCount(Number(summaryResponse.data?.data?.low_stock) || 0);
       setLowStockItems(lowStockResponse.data?.data || []);
@@ -57,12 +66,15 @@ function Navbar() {
   }, [loadNotifications]);
 
   useEffect(() => {
-    if (!notificationOpen) return undefined;
+    if (!notificationOpen && !mobileOpen) return undefined;
     const closeOnOutsideClick = (event) => {
-      if (!notificationRef.current?.contains(event.target)) setNotificationOpen(false);
+      if (notificationOpen && !notificationRef.current?.contains(event.target)) setNotificationOpen(false);
     };
     const closeOnEscape = (event) => {
-      if (event.key === "Escape") setNotificationOpen(false);
+      if (event.key === "Escape") {
+        setNotificationOpen(false);
+        setMobileOpen(false);
+      }
     };
     document.addEventListener("pointerdown", closeOnOutsideClick);
     document.addEventListener("keydown", closeOnEscape);
@@ -70,83 +82,50 @@ function Navbar() {
       document.removeEventListener("pointerdown", closeOnOutsideClick);
       document.removeEventListener("keydown", closeOnEscape);
     };
-  }, [notificationOpen]);
+  }, [notificationOpen, mobileOpen]);
 
   const navigation = [
-    {
-      name: "Dashboard",
-      path: "/dashboard",
-      icon: LayoutDashboard,
-    },
-    {
-      name: "Inventaris",
-      path: "/inventory",
-      icon: Package,
-    },
-    {
-      name: "Transaksi",
-      path: "/transactions",
-      icon: Receipt,
-    },
+    { name: "Dashboard", path: "/dashboard", icon: LayoutDashboard },
+    { name: "Inventaris", path: "/inventory", icon: Package },
+    { name: "Transaksi", path: "/transactions", icon: Receipt },
     { name: "Proyek", path: "/projects", icon: FolderKanban },
     { name: "Pemasok", path: "/suppliers", icon: Truck },
     { name: "Kategori", path: "/categories", icon: Tags },
     ...(user?.role === "admin" ? [{ name: "Pengguna", path: "/users", icon: UsersRound }] : []),
     { name: "Stock Opname", path: "/stock-opname", icon: ClipboardCheck },
+    { name: "Laporan", path: "/reports", icon: FileBarChart },
   ];
 
-  const reportMenu = [
-    { name: "Laporan", icon: FileBarChart, path: "/reports" },
-  ];
+  const dismissSidebar = () => setMobileOpen(false);
 
   return (
-   <nav className="mb-7 grid min-h-[64px] grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 rounded-2xl border border-[#D5E7F7] bg-white px-3 py-3 shadow-[0_4px_18px_rgba(20,45,80,0.035)] sm:gap-4 sm:px-5">
-      <div className="flex h-9 w-9 shrink-0 items-center justify-center">
-        <img
-          src="/logomitra.jpg"
-          alt="Logo CV Sintesa Mandiri Karya"
-          className="h-full w-full object-contain"
-        />
-      </div>
+    <>
+      <header className="sidebar-mobile-header">
+        <div className="flex items-center gap-2.5">
+          <img src="/logomitra.jpg" alt="Logo CV Sintesa Mandiri Karya" className="h-9 w-9 rounded-lg object-contain" />
+          <div className="min-w-0">
+            <p className="truncate text-xs font-bold text-[#142D50]">Sintesa</p>
+            <p className="text-[10px] text-[#718096]">Sistem Persediaan</p>
+          </div>
+        </div>
+        <button type="button" onClick={() => setMobileOpen((open) => !open)} aria-label={mobileOpen ? "Tutup menu" : "Buka menu"} aria-expanded={mobileOpen} className="rounded-xl border border-[#D5E7F7] bg-white/80 p-2.5 text-[#2463A6] shadow-sm">
+          {mobileOpen ? <X size={19} /> : <Menu size={19} />}
+        </button>
+      </header>
 
-      {/* NAVIGATION */}
-   <div className="flex min-w-0 max-w-full items-center justify-start gap-1 overflow-x-auto md:justify-center md:gap-2">
-        {navigation.map((item) => (
-          <NavLink
-            key={item.name}
-            to={item.path}
-            className={({ isActive }) =>
-             `shrink-0 whitespace-nowrap rounded-full px-2.5 py-2 text-[10px] font-medium leading-none font-sans transition-all duration-200 ease-out sm:px-3 ${
-                isActive
-                  ? "bg-[#142D50] text-white"
-                  : "text-[#52647D] hover:bg-[#F0F6FC]"
-              }`
-            }
-          >
-            {item.name}
-          </NavLink>
-        ))}
+      {mobileOpen && <button type="button" aria-label="Tutup menu" className="sidebar-mobile-backdrop" onClick={dismissSidebar} />}
 
-        {reportMenu.map((item) => (
-          <NavLink
-            key={item.name}
-            to={item.path}
-            className="shrink-0 whitespace-nowrap rounded-full px-2.5 py-2 text-[#52647D] transition-all duration-200 ease-out hover:bg-[#F0F6FC] sm:px-3"
-            style={{
-              fontSize: "10px",
-              fontFamily: "Inter, sans-serif",
-              fontWeight: 500,
-              lineHeight: 1,
-            }}
-          >
-            {item.name}
-          </NavLink>
-        ))}
-      </div>
+      <aside className={`app-sidebar ${mobileOpen ? "app-sidebar-open" : ""}`} aria-label="Navigasi utama">
+        <div className="sidebar-brand">
+          <img src="/logomitra.jpg" alt="Logo CV Sintesa Mandiri Karya" className="h-11 w-11 rounded-xl object-contain" />
+          <div className="min-w-0">
+            <p className="truncate text-sm font-extrabold tracking-tight text-[#142D50]">Sintesa</p>
+            <p className="text-[10px] font-medium text-[#718096]">Sistem Persediaan</p>
+          </div>
+          <button type="button" onClick={dismissSidebar} aria-label="Tutup menu" className="sidebar-close-mobile ml-auto rounded-lg p-2 text-[#718096] hover:bg-[#F0F6FC]"><X size={18} /></button>
+        </div>
 
-      {/* USER ACTIONS */}
-   <div className="flex items-center justify-self-end gap-1 sm:gap-3">
-        <div ref={notificationRef} className="relative">
+        <div ref={notificationRef} className="sidebar-notification-wrap">
           <button
             type="button"
             onClick={() => {
@@ -156,77 +135,55 @@ function Navbar() {
             aria-label={lowStockCount ? `${lowStockCount} peringatan stok minimum` : "Peringatan stok minimum"}
             aria-expanded={notificationOpen}
             aria-haspopup="dialog"
-            className={`relative rounded-full p-2 transition hover:bg-[#F0F6FC] ${lowStockCount ? "text-amber-700" : "text-[#52647D]"}`}
+            className={`sidebar-notification ${lowStockCount ? "text-amber-700" : "text-[#52647D]"}`}
           >
-            <Bell size={17} />
-            {lowStockCount > 0 && <span className="absolute -right-1 -top-1 min-w-4 rounded-full bg-red-600 px-1 text-center text-[9px] font-bold leading-4 text-white">{lowStockCount > 99 ? "99+" : lowStockCount}</span>}
+            <span className="relative flex h-9 w-9 items-center justify-center rounded-xl bg-[#EAF5FC] text-[#2463A6]">
+              <Bell size={17} />
+              {lowStockCount > 0 && <span className="absolute -right-1 -top-1 min-w-4 rounded-full bg-red-600 px-1 text-center text-[9px] font-bold leading-4 text-white">{lowStockCount > 99 ? "99+" : lowStockCount}</span>}
+            </span>
+            <span className="flex-1 text-left"><span className="block text-xs font-semibold">Peringatan stok</span><span className="mt-0.5 block text-[10px] text-[#8290A5]">{lowStockCount} barang perlu dicek</span></span>
+            <ChevronRight size={15} className={`text-[#94A0AF] transition-transform ${notificationOpen ? "rotate-90" : ""}`} />
           </button>
 
           {notificationOpen && (
-            <section role="dialog" aria-label="Peringatan stok minimum" className="absolute right-0 top-12 z-50 w-[min(21rem,calc(100vw-2rem))] overflow-hidden rounded-2xl border border-[#D5E7F7] bg-white shadow-xl">
+            <section role="dialog" aria-label="Peringatan stok minimum" className="notification-popover absolute left-0 top-[calc(100%+8px)] z-[80] w-full overflow-hidden rounded-2xl border border-[#D5E7F7] bg-white shadow-xl">
               <div className="flex items-start justify-between border-b border-[#EDF2F7] px-4 py-3">
-                <div>
-                  <h2 className="text-sm font-bold text-[#142D50]">Peringatan stok minimum</h2>
-                  <p className="mt-1 text-[11px] text-[#718096]">{notificationLoading ? "Memeriksa stok..." : `${lowStockCount} barang perlu diperhatikan`}</p>
-                </div>
-                <AlertTriangle size={17} className={lowStockCount ? "text-amber-600" : "text-emerald-600"} />
+                <div><h2 className="text-xs font-bold text-[#142D50]">Stok minimum</h2><p className="mt-1 text-[10px] text-[#718096]">{notificationLoading ? "Memeriksa stok..." : `${lowStockCount} barang perlu diperhatikan`}</p></div>
+                <AlertTriangle size={16} className={lowStockCount ? "text-amber-600" : "text-emerald-600"} />
               </div>
-
-              {notificationError ? (
-                <p role="alert" className="px-4 py-6 text-center text-xs text-red-600">{notificationError}</p>
-              ) : notificationLoading ? (
-                <p className="px-4 py-6 text-center text-xs text-[#718096]">Memuat status stok...</p>
-              ) : lowStockCount === 0 ? (
-                <p className="px-4 py-6 text-center text-xs text-emerald-700">Semua stok berada di atas batas minimum.</p>
-              ) : (
-                <>
-                  <ul className="max-h-72 divide-y divide-[#EDF2F7] overflow-y-auto">
-                    {lowStockItems.map((item) => (
-                      <li key={item.id}>
-                        <button type="button" onClick={() => { setNotificationOpen(false); navigate(`/inventory?status=stok_rendah`); }} className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left hover:bg-[#F8FAFC]">
-                          <span className="min-w-0">
-                            <span className="block truncate text-xs font-semibold text-[#142D50]">{item.name}</span>
-                            <span className="mt-1 block text-[10px] text-[#8290A5]">{item.code} · Minimum {formatNumber(item.min_stock)} {item.unit}</span>
-                          </span>
-                          <span className="shrink-0 text-xs font-bold text-red-600">{formatNumber(item.current_stock)} {item.unit}</span>
-                        </button>
-                      </li>
-                    ))}
-                  </ul>
-                  <button type="button" onClick={() => { setNotificationOpen(false); navigate("/inventory?status=stok_rendah"); }} className="flex w-full items-center justify-center gap-1 border-t border-[#EDF2F7] px-4 py-3 text-xs font-semibold text-[#2463A6] hover:bg-[#F8FAFC]">
-                    Lihat semua barang <ChevronRight size={14} />
-                  </button>
-                </>
-              )}
+              {notificationError ? <p role="alert" className="px-4 py-5 text-center text-[11px] text-red-600">{notificationError}</p>
+                : notificationLoading ? <p className="px-4 py-5 text-center text-[11px] text-[#718096]">Memuat status stok...</p>
+                  : lowStockCount === 0 ? <p className="px-4 py-5 text-center text-[11px] text-emerald-700">Semua stok berada di atas batas minimum.</p>
+                    : <>
+                      <ul className="max-h-64 divide-y divide-[#EDF2F7] overflow-y-auto">
+                        {lowStockItems.map((item) => <li key={item.id}><button type="button" onClick={() => { setNotificationOpen(false); dismissSidebar(); navigate("/inventory?status=stok_rendah"); }} className="flex w-full items-center justify-between gap-2 px-3 py-3 text-left hover:bg-[#F8FAFC]"><span className="min-w-0"><span className="block truncate text-[11px] font-semibold text-[#142D50]">{item.name}</span><span className="mt-1 block text-[10px] text-[#8290A5]">{item.code} · Min. {formatNumber(item.min_stock)} {item.unit}</span></span><span className="shrink-0 text-[11px] font-bold text-red-600">{formatNumber(item.current_stock)}</span></button></li>)}
+                      </ul>
+                      <button type="button" onClick={() => { setNotificationOpen(false); dismissSidebar(); navigate("/inventory?status=stok_rendah"); }} className="flex w-full items-center justify-center gap-1 border-t border-[#EDF2F7] px-3 py-3 text-[11px] font-semibold text-[#2463A6] hover:bg-[#F8FAFC]">Lihat semua barang <ChevronRight size={13} /></button>
+                    </>}
             </section>
           )}
         </div>
 
-        <div className="flex items-center gap-2 border-l border-[#E8EEF5] pl-3">
-          <div className="flex h-8 w-8 items-center justify-center rounded-full border border-[#CDE4FA] bg-[#F1F8FE] text-[10px] font-bold text-[#2463A6]">
-            {user?.name?.charAt(0)?.toUpperCase() || "U"}
-          </div>
+        <p className="sidebar-section-label">MENU UTAMA</p>
+        <nav className="sidebar-navigation">
+          {navigation.map((item) => {
+            const Icon = item.icon;
+            return <NavLink key={item.path} to={item.path} onClick={dismissSidebar} className={({ isActive }) => `sidebar-link ${isActive ? "sidebar-link-active" : ""}`}>
+              <Icon size={17} strokeWidth={1.8} />
+              <span>{item.name}</span>
+              {item.path === "/inventory" && lowStockCount > 0 && <span className="ml-auto h-2 w-2 rounded-full bg-amber-500" aria-label="Ada stok menipis" />}
+            </NavLink>;
+          })}
+        </nav>
 
-          <div className="hidden sm:block">
-            <p className="text-[10px] font-bold text-[#142D50]">
-              {user?.name || "Pengguna"}
-            </p>
-
-            <p className="text-[9px] text-[#94A0AF]">
-              {user?.role === "admin" ? "Admin" : "Pengguna"}
-            </p>
-          </div>
-
-          <button
-            onClick={logout}
-            title="Logout"
-            className="ml-1 rounded-lg p-2 text-[#94A0AF] hover:bg-red-50 hover:text-red-500"
-          >
-            <LogOut size={15} />
-          </button>
+        <div className="sidebar-user">
+          <div className="sidebar-user-avatar">{user?.name?.charAt(0)?.toUpperCase() || "U"}</div>
+          <div className="min-w-0 flex-1"><p className="truncate text-xs font-bold text-[#142D50]">{user?.name || "Pengguna"}</p><p className="mt-0.5 text-[10px] text-[#718096]">{user?.role === "admin" ? "Admin" : "Pengguna"}</p></div>
+          <button type="button" onClick={() => setTheme((current) => current === "dark" ? "light" : "dark")} title={theme === "dark" ? "Mode terang" : "Mode gelap"} aria-label={theme === "dark" ? "Aktifkan mode terang" : "Aktifkan mode gelap"} className="theme-toggle rounded-lg p-2 text-[#52647D] transition hover:bg-[#F0F6FC]">{theme === "dark" ? <Sun size={16} /> : <Moon size={16} />}</button>
+          <button type="button" onClick={logout} title="Keluar" aria-label="Keluar" className="rounded-lg p-2 text-[#718096] transition hover:bg-red-50 hover:text-red-600"><LogOut size={16} /></button>
         </div>
-      </div>
-    </nav>
+      </aside>
+    </>
   );
 }
 

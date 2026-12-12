@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ClipboardCheck, RefreshCw } from 'lucide-react';
-import Navbar from '../components/layout/Navbar';
 import itemService from '../services/itemService';
 import stockOpnameService from '../services/stockOpnameService';
 
@@ -116,7 +115,6 @@ function StockOpnamePage() {
   return (
     <main className="page-enter min-h-screen bg-transparent px-4 py-6 md:px-6 md:py-8">
       <div className="mx-auto max-w-[1200px]">
-        <Navbar />
         <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
           <div><h1 className="text-2xl font-bold text-[#142D50]">Stock Opname</h1><p className="mt-1 text-sm text-[#718096]">Catat stok fisik beberapa barang sekaligus. Selisih akan menjadi transaksi penyesuaian.</p></div>
           <button type="button" onClick={loadItems} className="flex items-center gap-2 rounded-xl border border-[#D5E7F7] bg-white px-3 py-2.5 text-xs font-semibold text-[#52647D]"><RefreshCw size={14} /> Muat ulang</button>
