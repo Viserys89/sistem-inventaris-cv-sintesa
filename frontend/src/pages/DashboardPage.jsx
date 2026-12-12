@@ -25,7 +25,6 @@ import { useAuth } from "../contexts/AuthContext";
 import api from "../services/api";
 import itemService from "../services/itemService";
 
-import Navbar from "../components/layout/Navbar";
 import ItemFormModal from "../components/inventory/ItemFormModal";
 
 import IncomingTransactionModal from "../components/transactions/IncomingTransactionModal";
@@ -624,9 +623,6 @@ function DashboardPage() {
     <>
       <main className="page-enter min-h-screen bg-transparent px-4 py-6 md:px-6 md:py-8">
         <div className="mx-auto max-w-[1200px]">
-          {/* NAVBAR */}
-          <Navbar />
-
           {/* PAGE HEADER */}
           <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
             <div>

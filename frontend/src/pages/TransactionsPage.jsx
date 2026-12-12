@@ -16,7 +16,6 @@ import {
   RefreshCw,
 } from "lucide-react";
 
-import Navbar from "../components/layout/Navbar";
 import transactionService from "../services/transactionService";
 import IncomingTransactionModal from "../components/transactions/IncomingTransactionModal";
 import OutgoingTransactionModal from "../components/transactions/OutgoingTransactionModal";
@@ -206,7 +205,6 @@ const summaryCards = [
 return (
  <main className="page-enter min-h-screen bg-transparent px-4 py-6 md:px-6 md:py-8">
     <div className="mx-auto max-w-[1200px]">
-        <Navbar />
 
         {/* PAGE HEADER */}
         <div className="mb-7 flex flex-wrap items-center justify-between gap-4">
@@ -220,7 +218,7 @@ return (
             </p>
           </div>
 
-          <div className="flex items-center gap-2 rounded-xl border border-white/80 bg-white/65 px-4 py-2.5 shadow-[0_10px_28px_rgba(37,93,150,0.07)] backdrop-blur-xl">
+          <div className="flex items-center gap-2 rounded-xl border border-[#D5E7F7] bg-white px-4 py-2.5 shadow-sm">
             <CalendarDays size={16} className="text-[#2463A6]" />
 
             <span className="text-xs font-medium text-[#52647D]">
@@ -230,7 +228,7 @@ return (
         </div>
 
         {/* QUICK ACTIONS */}
-        <section className="mb-7 rounded-2xl border border-white/80 bg-white/55 p-4 shadow-[0_14px_36px_rgba(37,93,150,0.07)] backdrop-blur-xl sm:p-5">
+        <section className="transaction-panel mb-7">
           <div className="mb-3 flex items-center justify-between">
             <h2 className="text-sm font-bold text-[#142D50]">Aksi Transaksi</h2>
           </div>
@@ -256,7 +254,7 @@ return (
                   }}
                   key={action.title}
                   type="button"
-                  className={`group flex min-h-[88px] items-center gap-4 rounded-2xl border border-white/85 bg-white/75 p-4 text-left shadow-[0_8px_24px_rgba(37,93,150,0.06)] backdrop-blur-lg transition hover:-translate-y-0.5 hover:shadow-[0_14px_30px_rgba(37,93,150,0.12)] sm:p-5 ${action.border}`}
+                  className={`transaction-action group flex min-h-[104px] items-center gap-4 rounded-2xl border border-[#DCEAF5] bg-white/75 p-5 text-left shadow-sm transition hover:-translate-y-0.5 hover:shadow-md ${action.border}`}
                 >
                   <div
                     className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl ${action.bg} ${action.color}`}
@@ -285,7 +283,7 @@ return (
         </section>
 
         {/* SUMMARY */}
-        <section className="mb-7 rounded-2xl border border-white/80 bg-white/55 p-4 shadow-[0_14px_36px_rgba(37,93,150,0.07)] backdrop-blur-xl sm:p-5">
+        <section className="transaction-panel mb-7">
           <h2 className="mb-3 text-sm font-bold text-[#142D50]">
             Ringkasan Transaksi
           </h2>
@@ -297,7 +295,7 @@ return (
               return (
                 <div
                   key={card.title}
-                  className="rounded-2xl border border-white/85 bg-white/75 p-4 shadow-[0_8px_24px_rgba(37,93,150,0.06)] backdrop-blur-lg sm:p-5"
+                  className="transaction-summary-card rounded-2xl border border-[#DCEAF5] bg-white/75 p-5 shadow-sm"
                 >
                   <div className="flex items-start justify-between">
                     <div>

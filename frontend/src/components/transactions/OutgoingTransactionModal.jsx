@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { X, Plus, Trash2 } from "lucide-react";
 import itemService from "../../services/itemService";
 import transactionService from "../../services/transactionService";
@@ -212,23 +213,25 @@ const OutgoingTransactionModal = ({ onClose, onSuccess }) => {
     }
   };
 
-  return (
+  return createPortal((
+    <>
+    <div className={`modal-viewport-backdrop ${isClosing ? "modal-backdrop-exit" : "modal-backdrop-enter"}`} aria-hidden="true" />
     <div
-      className={`fixed inset-0 z-50 flex items-end justify-center bg-slate-900/40 p-2 backdrop-blur-sm sm:items-center sm:p-4 ${
+      className={`modal-workspace-backdrop fixed inset-0 z-[70] flex items-end justify-center bg-slate-900/40 p-2 backdrop-blur-sm sm:items-center sm:p-4 ${
         isClosing
           ? "modal-backdrop-exit"
           : "modal-backdrop-enter"
       }`}
     >
       <div
-        className={`modal-surface flex max-h-[calc(100dvh-1rem)] w-full max-w-3xl flex-col overflow-hidden rounded-2xl sm:max-h-[90vh] sm:rounded-3xl ${
+        className={`modal-glass-surface flex max-h-[calc(100dvh-1rem)] w-full max-w-3xl flex-col overflow-hidden rounded-2xl sm:max-h-[90vh] sm:rounded-3xl ${
           isClosing
             ? "modal-content-exit"
             : "modal-content-enter"
         }`}
       >
         {/* HEADER */}
-        <div className="modal-header flex shrink-0 items-center justify-between px-4 py-4 sm:px-7 sm:py-5">
+        <div className="modal-glass-header flex shrink-0 items-center justify-between px-4 py-4 sm:px-7 sm:py-5">
           <div>
             <h2 className="text-xl font-bold text-[#142D50]">
               Transaksi Barang Keluar
@@ -249,7 +252,7 @@ const OutgoingTransactionModal = ({ onClose, onSuccess }) => {
         </div>
 
         <form onSubmit={handleSubmit} className="flex min-h-0 flex-1 flex-col overflow-hidden">
-          <div className="min-h-0 flex-1 space-y-5 overflow-y-auto p-4 sm:space-y-6 sm:p-7">
+          <div className="modal-form-scroll min-h-0 flex-1 space-y-5 overflow-y-auto p-4 sm:space-y-6 sm:p-7">
           {/* INFORMASI TRANSAKSI */}
           <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
             <div>
@@ -479,8 +482,8 @@ const OutgoingTransactionModal = ({ onClose, onSuccess }) => {
               {error}
             </div>
           )}
-
           </div>
+
           {/* FOOTER */}
           <div className="modal-footer flex shrink-0 justify-end gap-2 px-4 py-3 sm:gap-3 sm:px-7 sm:py-4">
             <button
@@ -505,7 +508,8 @@ const OutgoingTransactionModal = ({ onClose, onSuccess }) => {
         </form>
       </div>
     </div>
-  );
+    </>
+  ), document.body);
 };
 
 export default OutgoingTransactionModal;

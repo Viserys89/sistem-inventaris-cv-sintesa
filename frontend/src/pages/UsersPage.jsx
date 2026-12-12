@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
 import { KeyRound, Plus, RefreshCw, Shield, UserCheck, UserPlus, UserRound, UserX } from 'lucide-react';
-import Navbar from '../components/layout/Navbar';
 import { useAuth } from '../contexts/AuthContext';
 import userService from '../services/userService';
 
@@ -89,7 +88,6 @@ function UsersPage() {
   return (
     <main className="page-enter min-h-screen bg-transparent px-4 py-6 md:px-6 md:py-8">
       <div className="mx-auto max-w-[1200px]">
-        <Navbar />
         <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
           <div>
             <h1 className="text-2xl font-bold text-[#142D50]">Manajemen Pengguna</h1>

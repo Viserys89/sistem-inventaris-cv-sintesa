@@ -3,7 +3,6 @@ import { Search, Plus, RefreshCw, Pencil, Ban, RotateCcw } from "lucide-react";
 
 import ItemFormModal from "../components/inventory/ItemFormModal";
 import itemService from "../services/itemService";
-import Navbar from "../components/layout/Navbar";
 import { useSearchParams } from "react-router-dom";
 import { useAuth } from "../contexts/AuthContext";
 const OpeningBalanceImportModal = lazy(() => import("../components/inventory/OpeningBalanceImportModal"));
@@ -180,8 +179,6 @@ function InventoryPage() {
   return (
     <main className="page-enter min-h-screen bg-transparent px-4 py-6 md:px-6 md:py-8">
       <div className="mx-auto max-w-[1200px]">
-        {/* NAVBAR */}
-        <Navbar />
         {/* PAGE HEADER */}
         <div className="mb-5">
           <h1 className="text-[22px] font-semibold tracking-tight text-[#142D50]">
@@ -322,7 +319,7 @@ function InventoryPage() {
 
             {/* ACTION BUTTONS */}
             {/* ACTION BUTTONS */}
-            <div className="flex items-center gap-2">
+            <div className="inventory-toolbar-actions flex flex-wrap items-center gap-2">
               {/* REFRESH */}
               <button
                 onClick={handleRefresh}
@@ -336,13 +333,13 @@ function InventoryPage() {
               {isAdmin && <>
                 <button
                   onClick={() => setShowImportModal(true)}
-                  className="flex h-[34px] items-center gap-2 rounded-[9px] border border-[#D5E7F7] bg-white px-3 text-[10px] font-medium text-[#2463A6] transition hover:bg-[#F4F8FC]"
+                  className="inventory-toolbar-button flex h-[34px] items-center justify-center gap-1.5 whitespace-nowrap rounded-[9px] border border-[#D5E7F7] bg-white px-2.5 text-[9px] font-semibold leading-none text-[#2463A6] transition hover:bg-[#F4F8FC] sm:px-3 sm:text-[10px]"
                 >
                   Impor Stok Awal
                 </button>
                 <button
                   onClick={handleAddItem}
-                  className="flex h-[34px] items-center gap-2 rounded-[9px] bg-[#142D50] px-4 text-[10px] font-medium text-white transition hover:bg-[#1C3C66]"
+                  className="inventory-toolbar-button flex h-[34px] items-center justify-center gap-1.5 whitespace-nowrap rounded-[9px] bg-[#142D50] px-2.5 text-[9px] font-semibold leading-none text-white transition hover:bg-[#1C3C66] sm:px-4 sm:text-[10px]"
                 >
                   <Plus size={13} />
                   Tambah Barang

@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import {
   X,
   FileText,
@@ -78,23 +79,25 @@ const TransactionDetailModal = ({ transactionId, onClose }) => {
     return Number(value || 0).toLocaleString("id-ID");
   };
 
-  return (
+  return createPortal((
+    <>
+    <div className={`modal-viewport-backdrop ${isClosing ? "modal-backdrop-exit" : "modal-backdrop-enter"}`} aria-hidden="true" />
     <div
-      className={`fixed inset-0 z-[60] flex items-end justify-center bg-slate-900/40 p-2 backdrop-blur-sm sm:items-center sm:p-4 ${
+      className={`modal-workspace-backdrop fixed inset-0 z-[70] flex items-end justify-center bg-slate-900/40 p-2 backdrop-blur-sm sm:items-center sm:p-4 ${
         isClosing
           ? "modal-backdrop-exit"
           : "modal-backdrop-enter"
       }`}
     >
       <div
-        className={`modal-surface max-h-[calc(100dvh-1rem)] w-full max-w-3xl overflow-y-auto rounded-2xl sm:max-h-[90vh] sm:rounded-3xl ${
+        className={`modal-glass-surface max-h-[calc(100dvh-1rem)] w-full max-w-3xl overflow-y-auto rounded-2xl sm:max-h-[90vh] sm:rounded-3xl ${
           isClosing
             ? "modal-content-exit"
             : "modal-content-enter"
         }`}
       >
         {/* HEADER */}
-        <div className="modal-header sticky top-0 z-10 flex items-center justify-between px-4 py-4 sm:px-7 sm:py-5">
+        <div className="modal-glass-header sticky top-0 z-10 flex items-center justify-between px-4 py-4 sm:px-7 sm:py-5">
           <div>
             <h2 className="text-xl font-bold text-[#142D50]">
               Detail Transaksi
@@ -349,19 +352,20 @@ const TransactionDetailModal = ({ transactionId, onClose }) => {
         </div>
 
         {/* FOOTER */}
-        <div className="modal-footer sticky bottom-0 flex justify-end px-4 py-3 sm:px-7 sm:py-5">
+        <div className="sticky bottom-0 flex justify-end border-t border-slate-100 bg-white px-4 py-3 sm:px-7 sm:py-5">
           <button
             type="button"
             onClick={handleClose}
             disabled={isClosing}
-            className="rounded-xl bg-[#2463A6] px-5 py-2.5 text-[13px] font-semibold text-white transition-all duration-200 hover:bg-[#142D50] disabled:cursor-not-allowed sm:px-6 sm:py-3"
+            className="rounded-xl bg-[#2463A6] px-6 py-3 text-sm font-semibold text-white transition-all duration-200 hover:bg-[#142D50] disabled:cursor-not-allowed"
           >
             Tutup
           </button>
         </div>
       </div>
     </div>
-  );
+    </>
+  ), document.body);
 };
 
 export default TransactionDetailModal;

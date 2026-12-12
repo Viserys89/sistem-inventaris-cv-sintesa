@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { X, PackagePlus } from "lucide-react";
 import itemService from "../../services/itemService";
 
@@ -101,9 +102,11 @@ function ItemFormModal({ item, categories, onClose, onSuccess }) {
   const getChildCategories = (parentId) =>
     categories.filter((c) => String(c.parent_id) === String(parentId));
   
-  return (
+  return createPortal((
+    <>
+    <div className={`modal-viewport-backdrop ${isClosing ? "modal-backdrop-exit" : "modal-backdrop-enter"}`} aria-hidden="true" />
     <div
-      className={`fixed inset-0 z-50 flex items-center justify-center bg-[#142D50]/35 p-4 backdrop-blur-[3px] ${
+      className={`modal-workspace-backdrop fixed inset-0 z-[70] flex items-center justify-center bg-[#142D50]/35 p-2 backdrop-blur-sm sm:p-4 ${
         isClosing ? "modal-backdrop-exit" : "modal-backdrop-enter"
       }`}
       onMouseDown={(event) => {
@@ -113,12 +116,12 @@ function ItemFormModal({ item, categories, onClose, onSuccess }) {
       }}
     >
       <div
-        className={`modal-surface flex max-h-[calc(100dvh-1rem)] w-full max-w-[560px] flex-col overflow-hidden rounded-2xl sm:max-h-[90vh] ${
+        className={`modal-glass-surface flex max-h-[calc(100dvh-1rem)] w-full max-w-[560px] flex-col overflow-hidden rounded-2xl sm:max-h-[90vh] ${
           isClosing ? "modal-content-exit" : "modal-content-enter"
         }`}
       >
         {/* HEADER */}
-        <div className="modal-header flex items-center justify-between px-5 py-4 sm:px-6 sm:py-5">
+        <div className="modal-glass-header flex shrink-0 items-center justify-between px-5 py-4 sm:px-6 sm:py-5">
           <div className="flex items-center gap-3">
             <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#EAF5FC] text-[#2463A6]">
               <PackagePlus size={20} />
@@ -149,7 +152,8 @@ function ItemFormModal({ item, categories, onClose, onSuccess }) {
 
         {/* FORM */}
         <form onSubmit={handleSubmit} className="flex min-h-0 flex-1 flex-col overflow-hidden">
-          <div className="grid min-h-0 flex-1 grid-cols-1 gap-4 overflow-y-auto p-5 sm:grid-cols-2 sm:gap-5 sm:p-6">
+          <div className="min-h-0 flex-1 overflow-y-auto">
+          <div className="grid grid-cols-1 gap-4 p-5 sm:grid-cols-2 sm:gap-5 sm:p-6">
             {/* KODE BARANG */}
             <div>
               <label className="mb-2 block text-[11px] font-semibold text-[#52657E]">
@@ -327,9 +331,10 @@ function ItemFormModal({ item, categories, onClose, onSuccess }) {
               {error}
             </div>
           )}
+          </div>
 
           {/* FOOTER */}
-          <div className="modal-footer flex justify-end gap-3 px-4 py-3 sm:px-6 sm:py-4">
+          <div className="modal-footer flex shrink-0 justify-end gap-3 px-5 py-4 sm:px-6">
             <button
               type="button"
               onClick={() => handleClose()}
@@ -354,7 +359,8 @@ function ItemFormModal({ item, categories, onClose, onSuccess }) {
         </form>
       </div>
     </div>
-  );
+    </>
+  ), document.body);
 }
 
 export default ItemFormModal;
