@@ -131,8 +131,8 @@ function Navbar() {
         <div className="flex items-center gap-2.5">
           <img src="/logomitra.jpg" alt="Logo CV Sintesa Mandiri Karya" className="h-9 w-9 rounded-lg object-contain" />
           <div className="min-w-0">
-            <p className="truncate text-xs font-bold text-[#142D50]">Sintesa</p>
-            <p className="text-[10px] text-[#718096]">Sistem Persediaan</p>
+            <p className="text-[11px] font-bold leading-tight text-[#142D50]">Sintesa Mandiri Karya</p>
+            <p className="text-[10px] text-[#718096]">Sistem Inventaris</p>
           </div>
         </div>
         <button type="button" onClick={() => setMobileOpen((open) => !open)} aria-label={mobileOpen ? "Tutup menu" : "Buka menu"} aria-expanded={mobileOpen} className="rounded-xl border border-[#D5E7F7] bg-white/80 p-2.5 text-[#2463A6] shadow-sm">
@@ -146,8 +146,8 @@ function Navbar() {
         <div className="sidebar-brand">
           <img src="/logomitra.jpg" alt="Logo CV Sintesa Mandiri Karya" className="h-11 w-11 rounded-xl object-contain" />
           <div className="min-w-0">
-            <p className="truncate text-sm font-extrabold tracking-tight text-[#142D50]">Sintesa</p>
-            <p className="text-[10px] font-medium text-[#718096]">Sistem Persediaan</p>
+            <p className="text-xs font-extrabold leading-tight tracking-tight text-[#142D50]">Sintesa Mandiri Karya</p>
+            <p className="text-[10px] font-medium text-[#718096]">Sistem Inventaris</p>
           </div>
           <button type="button" onClick={dismissSidebar} aria-label="Tutup menu" className="sidebar-close-mobile ml-auto rounded-lg p-2 text-[#718096] hover:bg-[#F0F6FC]"><X size={18} /></button>
         </div>
@@ -191,7 +191,6 @@ function Navbar() {
           )}
         </div>
 
-        <p className="sidebar-section-label">MENU UTAMA</p>
         <nav className="sidebar-navigation">
           {navigation.map((item) => {
             const Icon = item.icon;
