@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { flushSync } from "react-dom";
+import { createPortal, flushSync } from "react-dom";
 import { NavLink, useNavigate } from "react-router-dom";
 import {
   AlertTriangle,
@@ -32,6 +32,7 @@ function Navbar() {
   const navigate = useNavigate();
   const notificationRef = useRef(null);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [logoutConfirmOpen, setLogoutConfirmOpen] = useState(false);
   const [notificationOpen, setNotificationOpen] = useState(false);
   const [lowStockCount, setLowStockCount] = useState(0);
   const [lowStockItems, setLowStockItems] = useState([]);
@@ -93,7 +94,7 @@ function Navbar() {
   }, [loadNotifications]);
 
   useEffect(() => {
-    if (!notificationOpen && !mobileOpen) return undefined;
+    if (!notificationOpen && !mobileOpen && !logoutConfirmOpen) return undefined;
     const closeOnOutsideClick = (event) => {
       if (notificationOpen && !notificationRef.current?.contains(event.target)) setNotificationOpen(false);
     };
@@ -101,6 +102,7 @@ function Navbar() {
       if (event.key === "Escape") {
         setNotificationOpen(false);
         setMobileOpen(false);
+        setLogoutConfirmOpen(false);
       }
     };
     document.addEventListener("pointerdown", closeOnOutsideClick);
@@ -109,7 +111,7 @@ function Navbar() {
       document.removeEventListener("pointerdown", closeOnOutsideClick);
       document.removeEventListener("keydown", closeOnEscape);
     };
-  }, [notificationOpen, mobileOpen]);
+  }, [notificationOpen, mobileOpen, logoutConfirmOpen]);
 
   const navigation = [
     { name: "Dashboard", path: "/dashboard", icon: LayoutDashboard },
@@ -206,9 +208,60 @@ function Navbar() {
           <div className="sidebar-user-avatar">{user?.name?.charAt(0)?.toUpperCase() || "U"}</div>
           <div className="min-w-0 flex-1"><p className="truncate text-xs font-bold text-[#142D50]">{user?.name || "Pengguna"}</p><p className="mt-0.5 text-[10px] text-[#718096]">{user?.role === "admin" ? "Admin" : "Pengguna"}</p></div>
           <button type="button" onClick={toggleTheme} title={theme === "dark" ? "Mode terang" : "Mode gelap"} aria-label={theme === "dark" ? "Aktifkan mode terang" : "Aktifkan mode gelap"} className="theme-toggle rounded-lg p-2 text-[#52647D] transition hover:bg-[#F0F6FC]">{theme === "dark" ? <Sun size={16} /> : <Moon size={16} />}</button>
-          <button type="button" onClick={logout} title="Keluar" aria-label="Keluar" className="rounded-lg p-2 text-[#718096] transition hover:bg-red-50 hover:text-red-600"><LogOut size={16} /></button>
+          <button type="button" onClick={() => setLogoutConfirmOpen(true)} title="Keluar" aria-label="Keluar" className="rounded-lg p-2 text-[#718096] transition hover:bg-red-50 hover:text-red-600"><LogOut size={16} /></button>
         </div>
       </aside>
+
+      {logoutConfirmOpen && createPortal(
+        <>
+          <div className="modal-viewport-backdrop modal-backdrop-enter" aria-hidden="true" />
+          <div
+            className="modal-workspace-backdrop fixed inset-0 z-[70] flex items-center justify-center p-4"
+            onMouseDown={(event) => {
+              if (event.target === event.currentTarget) setLogoutConfirmOpen(false);
+            }}
+          >
+            <section
+              role="alertdialog"
+              aria-modal="true"
+              aria-labelledby="logout-confirm-title"
+              aria-describedby="logout-confirm-description"
+              className="modal-glass-surface modal-content-enter w-full max-w-[420px] overflow-hidden rounded-2xl"
+            >
+              <div className="modal-glass-header flex items-start gap-3 px-5 py-5 sm:px-6">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-red-50 text-red-600">
+                  <LogOut size={18} />
+                </span>
+                <div>
+                  <h2 id="logout-confirm-title" className="text-base font-semibold text-[#142D50]">Keluar dari akun?</h2>
+                  <p id="logout-confirm-description" className="mt-1 text-sm text-[#718096]">Kamu perlu login kembali untuk menggunakan sistem inventaris.</p>
+                </div>
+              </div>
+              <div className="modal-footer flex justify-end gap-2 px-5 py-4 sm:px-6">
+                <button
+                  type="button"
+                  autoFocus
+                  onClick={() => setLogoutConfirmOpen(false)}
+                  className="rounded-xl border border-[#D5E7F7] bg-white/70 px-4 py-2 text-sm font-semibold text-[#52647D] hover:bg-[#F0F6FC]"
+                >
+                  Batalkan
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setLogoutConfirmOpen(false);
+                    logout();
+                  }}
+                  className="rounded-xl bg-red-600 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-red-700"
+                >
+                  Lanjut
+                </button>
+              </div>
+            </section>
+          </div>
+        </>,
+        document.body,
+      )}
     </>
   );
 }
